@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormuLogic - Utilization Forecast Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #f8fffe;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .nav-logo .logic {
+            color: #4ade80;
+        }
+
+        .nav-logo a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .back-btn {
+            background: #f3f4f6;
+            color: #333;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 70px;
+            padding: 2rem 0;
+            min-height: calc(100vh - 70px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Container */
+        .dashboard-wrapper {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #f8fffe 0%, #f0fdf4 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .dashboard-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        /* KPI Section */
+        .kpi-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value.claims {
+            color: #374151;
+        }
+
+        .kpi-value.beneficiaries {
+            color: #dc2626;
+        }
+
+        .kpi-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .text-green-600 {
+            color: #16a34a;
+        }
+
+        .text-red-600 {
+            color: #dc2626;
+        }
+
+        /* Statistical Insights */
+        .stats-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            margin-bottom: 3rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 350px;
+        }
+
+        /* Comparison Section */
+        .comparison-section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+        .comparison-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .comparison-input:focus {
+            outline: none;
+            border-color: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+        }
+
+        .comparison-btn {
+            background: #4ade80;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .comparison-btn:hover {
+            background: #22c55e;
+            transform: translateY(-1px);
+        }
+
+        .comparison-charts {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* No Data State */
+        .no-data-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-data-state h2 {
+            font-size: 1.5rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .no-data-state p {
+            color: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-content {
+                padding: 1.5rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-form {
+                flex-direction: column;
+            }
+
+            .dashboard-title {
+                font-size: 1.875rem;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-value {
+                font-size: 1.5rem;
+            }
+        }
+
+
+        /* chatbot interface */
+        /* Floating Chat Button */
+/* Floating Chatbot Styles */
+.floating-chatbot {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1000;
+}
+
+.chatbot-btn {
+    width: 60px;
+    height: 60px;
+    background: #4ade80;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+.chatbot-btn:hover {
+    transform: scale(1.1);
+    background: #22c55e;
+}
+
+.chatbot-btn i {
+    font-size: 24px;
+}
+
+.chatbot-container {
+    position: absolute;
+    bottom: 70px;
+    right: 0;
+    width: 380px;
+    height: 500px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(20px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.chatbot-container.active {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.chatbot-header {
+    padding: 1rem;
+    background: #f8fffe;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chatbot-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #1f2937;
+}
+
+.close-chatbot {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.chatbot-messages {
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.message {
+    display: flex;
+    max-width: 80%;
+}
+
+.bot-message {
+    align-self: flex-start;
+}
+
+.user-message {
+    align-self: flex-end;
+}
+
+.message-content {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    line-height: 1.5;
+}
+
+.bot-message .message-content {
+    background: #f3f4f6;
+    border-bottom-left-radius: 4px;
+}
+
+.user-message .message-content {
+    background: #4ade80;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.chatbot-input {
+    padding: 1rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-selector {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.send-btn {
+    background: #4ade80;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    width: 45px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.send-btn:hover {
+    background: #22c55e;
+}
+
+.loading-dots {
+    display: inline-block;
+}
+
+.loading-dots::after {
+    content: '';
+    animation: dots 1.5s steps(5, end) infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+@media (max-width: 768px) {
+    .floating-chatbot {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .chatbot-container {
+        width: 90vw;
+        right: -20px;
+    }
+}
+
+
+
+/* BOt tour */
+
+
+
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="./index.html">
+                    <h2>Formu<span class="logic">Logic</span></h2>
+                </a>
+            </div>
+            <div class="nav-actions">
+                <a href="./drug_utilization_input.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    New Forecast
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- No Data State -->
+            <div id="no-data-state" class="no-data-state">
+                <h2>No data to display.</h2>
+                <p>Please return to the input page to generate a new forecast.</p>
+            </div>
+
+            <!-- Dashboard Container -->
+            <div id="dashboard-container" class="hidden">
+                <div class="dashboard-wrapper">
+                    <!-- Dashboard Header -->
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title" id="dashboard-title">Utilization Forecast Results</h1>
+                        <p class="dashboard-subtitle">Comprehensive analysis and projections</p>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div class="dashboard-content">
+                        <!-- KPI Section -->
+                        <section class="kpi-section">
+                            <h2 class="section-title">Key Performance Indicators</h2>
+                            <div class="kpi-grid">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">Last Year's Claims</div>
+                                    <div class="kpi-value claims" id="kpi-last-claims">--</div>
+                                    <div class="kpi-change" id="kpi-claims-change"></div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">Next Year's Claims (Est.)</div>
+                                    <div class="kpi-value claims" id="kpi-next-claims">--</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">Last Year's Beneficiaries</div>
+                                    <div class="kpi-value beneficiaries" id="kpi-last-beneficiaries">--</div>
+                                    <div class="kpi-change" id="kpi-beneficiaries-change"></div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">Next Year's Beneficiaries (Est.)</div>
+                                    <div class="kpi-value beneficiaries" id="kpi-next-beneficiaries">--</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Statistical Insights Section -->
+                        <section class="stats-section">
+                            <h2 class="section-title">Statistical Insights</h2>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-label">Historical Claims Volume</div>
+                                    <div class="stat-value" id="stat-claims-volume">--</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-label">Historical Beneficiaries Volume</div>
+                                    <div class="stat-value" id="stat-beneficiaries-volume">--</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-label">Avg. Annual Claims Growth</div>
+                                    <div class="stat-value" id="stat-claims-growth">--</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-label">Avg. Annual Beneficiaries Growth</div>
+                                    <div class="stat-value" id="stat-beneficiaries-growth">--</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Charts Section -->
+                        <section class="charts-section">
+                            <h2 class="section-title">Data Visualization</h2>
+                            <div class="charts-grid">
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Total Claims & Beneficiaries Trend</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="utilization-area-chart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Average Claim Rate Trend</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="utilization-cost-chart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Forecasted Volume</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="utilization-bar-chart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Forecasted Claims vs. Beneficiaries</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="forecast-breakdown-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Comparison Section -->
+                        <section class="comparison-section">
+                            <h2 class="section-title">Compare Forecast with Another Drug</h2>
+                            <form id="compareForm" class="comparison-form">
+                                <input 
+                                    type="text" 
+                                    id="secondDrugName" 
+                                    class="comparison-input"
+                                    placeholder="Enter another drug name" 
+                                    required
+                                >
+                                <button type="submit" class="comparison-btn">
+                                    <i class="fas fa-chart-line"></i>
+                                    Compare
+                                </button>
+                            </form>
+                            
+                            <div class="comparison-charts">
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Total Claims Comparison</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="claimsComparisonChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <h3 class="chart-title">Total Beneficiaries Comparison</h3>
+                                    <div class="chart-wrapper">
+                                        <canvas id="beneficiariesComparisonChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- PDF button -->
+                 <!-- PDF button -->
+<div style="text-align:center; margin-top:20px; margin-bottom:20px;">
+    <button onclick="generatePDF()" 
+            style="background:#09b53c; color:white; border:none; padding:12px 24px; border-radius:8px; cursor:pointer; font-family: 'Space Grotesk', sans-serif; font-weight:500; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+        📄 Download Report (PDF)
+    </button>
+</div>
+
+    </main>
+ 
+<!-- Floating Chat Button -->
+<div class="floating-chat-btn" id="floatingChatBtn">
+  <i class="fas fa-robot"></i>
+</div>
+
+<!-- Chatbot Modal -->
+<!-- Add this before the closing </body> tag -->
+<div class="floating-chatbot">
+    <div class="chatbot-btn" id="chatbotToggle">
+        <i class="fas fa-robot"></i>
+    </div>
+    
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <h3>Chart Explainer Assistant</h3>
+            <button class="close-chatbot" id="closeChatbot">×</button>
+        </div>
+        
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-content">
+                    Hi! I can help explain any chart on this page. Select a chart from the dropdown menu below.
+                </div>
+            </div>
+        </div>
+        
+        <div class="chatbot-input">
+            <select id="chartSelector" class="chart-selector">
+                <option value="">Select a chart to explain...</option>
+                <option value="utilization-area-chart">Claims & Beneficiaries Trend</option>
+                <option value="utilization-cost-chart">Average Claim Rate Trend</option>
+                <option value="utilization-bar-chart">Forecasted Volume</option>
+                <option value="forecast-breakdown-chart">Forecasted Claims vs. Beneficiaries</option>
+                <option value="claimsComparisonChart">Claims Comparison</option>
+                <option value="beneficiariesComparisonChart">Beneficiaries Comparison</option>
+            </select>
+            <button id="sendChartQuery" class="send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboardContainer = document.getElementById('dashboard-container');
+            const noDataState = document.getElementById('no-data-state');
+            
+            const dashboardTitle = document.getElementById('dashboard-title');
+            const kpiLastClaims = document.getElementById('kpi-last-claims');
+            const kpiNextClaims = document.getElementById('kpi-next-claims');
+            const kpiLastBeneficiaries = document.getElementById('kpi-last-beneficiaries');
+            const kpiNextBeneficiaries = document.getElementById('kpi-next-beneficiaries');
+            const kpiClaimsChange = document.getElementById('kpi-claims-change');
+            const kpiBeneficiariesChange = document.getElementById('kpi-beneficiaries-change');
+            const statClaimsVolume = document.getElementById('stat-claims-volume');
+            const statBeneficiariesVolume = document.getElementById('stat-beneficiaries-volume');
+            const statClaimsGrowth = document.getElementById('stat-claims-growth');
+            const statBeneficiariesGrowth = document.getElementById('stat-beneficiaries-growth');
+
+            const areaChartCanvas = document.getElementById('utilization-area-chart');
+            const costChartCanvas = document.getElementById('utilization-cost-chart');
+            const barChartCanvas = document.getElementById('utilization-bar-chart');
+            const breakdownChartCanvas = document.getElementById('forecast-breakdown-chart');
+            
+            let myAreaChart = null;
+            let myCostChart = null;
+            let myBarChart = null;
+            let myBreakdownChart = null;
+            let mainData = null;
+
+            function renderKPIs(data) {
+                const lastHistoricalClaims = data.historical.Total_Claims[data.historical.Total_Claims.length - 1] || 0;
+                const lastHistoricalBeneficiaries = data.historical.Total_Beneficiaries[data.historical.Total_Beneficiaries.length - 1] || 0;
+                const nextForecastClaims = data.forecast.Total_Claims[0] || 0;
+                const nextForecastBeneficiaries = data.forecast.Total_Beneficiaries[0] || 0;
+                
+                kpiLastClaims.textContent = lastHistoricalClaims.toLocaleString();
+                kpiNextClaims.textContent = nextForecastClaims.toLocaleString();
+                kpiLastBeneficiaries.textContent = lastHistoricalBeneficiaries.toLocaleString();
+                kpiNextBeneficiaries.textContent = nextForecastBeneficiaries.toLocaleString();
+
+                const claimsChange = lastHistoricalClaims !== 0 ? ((nextForecastClaims - lastHistoricalClaims) / lastHistoricalClaims) * 100 : 0;
+                const beneficiariesChange = lastHistoricalBeneficiaries !== 0 ? ((nextForecastBeneficiaries - lastHistoricalBeneficiaries) / lastHistoricalBeneficiaries) * 100 : 0;
+
+                function formatChange(change, element) {
+                    element.innerHTML = '';
+                    if (change > 0) {
+                        element.classList.remove('text-red-600');
+                        element.classList.add('text-green-600');
+                        element.innerHTML = `<span class="text-lg">▲</span><span class="ml-1">${change.toFixed(2)}%</span>`;
+                    } else if (change < 0) {
+                        element.classList.remove('text-green-600');
+                        element.classList.add('text-red-600');
+                        element.innerHTML = `<span class="text-lg">▼</span><span class="ml-1">${Math.abs(change).toFixed(2)}%</span>`;
+                    } else {
+                        element.classList.remove('text-green-600', 'text-red-600');
+                        element.innerHTML = `<span>0.00%</span>`;
+                    }
+                }
+
+                formatChange(claimsChange, kpiClaimsChange);
+                formatChange(beneficiariesChange, kpiBeneficiariesChange);
+            }
+
+            function renderStats(data) {
+                const totalClaimsVolume = data.historical.Total_Claims.reduce((sum, val) => sum + val, 0);
+                const totalBeneficiariesVolume = data.historical.Total_Beneficiaries.reduce((sum, val) => sum + val, 0);
+                
+                function calculateGrowthRate(dataArray) {
+                    if (dataArray.length < 2) return 0;
+                    let totalGrowth = 0;
+                    for (let i = 1; i < dataArray.length; i++) {
+                        if (dataArray[i-1] !== 0) {
+                            totalGrowth += (dataArray[i] - dataArray[i-1]) / dataArray[i-1];
+                        }
+                    }
+                    return (totalGrowth / (dataArray.length - 1)) * 100;
+                }
+
+                const avgClaimsGrowth = calculateGrowthRate(data.historical.Total_Claims);
+                const avgBeneficiariesGrowth = calculateGrowthRate(data.historical.Total_Beneficiaries);
+
+                statClaimsVolume.textContent = totalClaimsVolume.toLocaleString();
+                statBeneficiariesVolume.textContent = totalBeneficiariesVolume.toLocaleString();
+                statClaimsGrowth.textContent = `${avgClaimsGrowth.toFixed(2)}%`;
+                statBeneficiariesGrowth.textContent = `${avgBeneficiariesGrowth.toFixed(2)}%`;
+            }
+
+            function renderAreaChart(data) {
+                if (myAreaChart) myAreaChart.destroy();
+                const allYears = [...data.historical.years, ...data.forecast_years];
+                const allClaims = [...data.historical.Total_Claims, ...data.forecast.Total_Claims];
+                const allBeneficiaries = [...data.historical.Total_Beneficiaries, ...data.forecast.Total_Beneficiaries];
+                
+                myAreaChart = new Chart(areaChartCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: allYears,
+                        datasets: [
+                            {
+                                label: 'Total Claims',
+                                data: allClaims,
+                                borderColor: 'rgba(5, 150, 105, 1)',
+                                backgroundColor: 'rgba(5, 150, 105, 0.4)',
+                                borderWidth: 2,
+                                fill: 'origin',
+                                tension: 0.3,
+                                pointRadius: 5,
+                                pointHoverRadius: 8,
+                                borderDash: allYears.map((_, i) => i >= data.historical.years.length - 1 ? [5, 5] : [])
+                            },
+                            {
+                                label: 'Total Beneficiaries',
+                                data: allBeneficiaries,
+                                borderColor: 'rgba(132, 204, 22, 1)',
+                                backgroundColor: 'rgba(132, 204, 22, 0.4)',
+                                borderWidth: 2,
+                                fill: 'origin',
+                                tension: 0.3,
+                                pointRadius: 5,
+                                pointHoverRadius: 8,
+                                borderDash: allYears.map((_, i) => i >= data.historical.years.length - 1 ? [5, 5] : [])
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    title: (tooltipItems) => {
+                                        const index = tooltipItems[0].dataIndex;
+                                        const year = allYears[index];
+                                        return index >= data.historical.years.length ? `Forecasted: ${year}` : `Historical: ${year}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { title: { display: true, text: 'Year' } },
+                            y: { title: { display: true, text: 'Count' }, beginAtZero: false }
+                        }
+                    }
+                });
+            }
+
+            function renderCostChart(data) {
+                if (myCostChart) myCostChart.destroy();
+                const allYears = [...data.historical.years, ...data.forecast_years];
+                const allCosts = [...data.historical.Total_Cost, ...data.forecast.Total_Cost];
+                
+                myCostChart = new Chart(costChartCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: allYears,
+                        datasets: [
+                            {
+                                label: 'Total Cost',
+                                data: allCosts,
+                                borderColor: 'rgb(34, 197, 94)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 5,
+                                pointHoverRadius: 8,
+                                borderDash: allYears.map((_, i) => i >= data.historical.years.length - 1 ? [5, 5] : [])
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    title: (tooltipItems) => {
+                                        const index = tooltipItems[0].dataIndex;
+                                        const year = allYears[index];
+                                        return index >= data.historical.years.length ? `Forecasted: ${year}` : `Historical: ${year}`;
+                                    },
+                                    label: (context) => {
+                                        const value = context.parsed.y;
+                                        return `${context.dataset.label}: $${value.toLocaleString()}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { title: { display: true, text: 'Year' } },
+                            y: { title: { display: true, text: 'Cost ($)' }, beginAtZero: false }
+                        }
+                    }
+                });
+            }
+
+            function renderBarChart(data) {
+                if (myBarChart) myBarChart.destroy();
+                const forecastLabels = data.forecast_years;
+                const forecastClaims = data.forecast.Total_Claims;
+                const forecastBeneficiaries = data.forecast.Total_Beneficiaries;
+                
+                myBarChart = new Chart(barChartCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: forecastLabels,
+                        datasets: [{
+                            label: 'Total Claims',
+                            data: forecastClaims,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgb(16, 185, 129)',
+                            borderWidth: 1
+                        }, {
+                            label: 'Total Beneficiaries',
+                            data: forecastBeneficiaries,
+                            backgroundColor: 'rgba(20, 184, 166, 0.8)',
+                            borderColor: 'rgb(20, 184, 166)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: false }
+                        },
+                        scales: {
+                            x: { title: { display: true, text: 'Year' } },
+                            y: { title: { display: true, text: 'Count' }, beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            function renderBreakdownChart(data) {
+                if (myBreakdownChart) myBreakdownChart.destroy();
+
+                const totalForecastClaims = data.forecast.Total_Claims.reduce((sum, val) => sum + val, 0);
+                const totalForecastBeneficiaries = data.forecast.Total_Beneficiaries.reduce((sum, val) => sum + val, 0);
+
+                myBreakdownChart = new Chart(breakdownChartCanvas.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: ['Total Forecasted Claims', 'Total Forecasted Beneficiaries'],
+                        datasets: [{
+                            data: [totalForecastClaims, totalForecastBeneficiaries],
+                            backgroundColor: ['rgba(16, 185, 129, 0.8)', 'rgba(20, 184, 166, 0.8)'],
+                            borderColor: ['rgb(16, 185, 129)', 'rgb(20, 184, 166)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            const value = context.parsed;
+                                            const total = context.dataset.data.reduce((sum, val) => sum + val, 0);
+                                            const percentage = (value / total * 100).toFixed(2);
+                                            label += `${value.toLocaleString()} (${percentage}%)`;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function calculateCosts(data) {
+                if (!data || !data.drug) return data;
+                const costPerClaim = {
+                    "Metformin": 35.0, "Lisinopril": 22.0, "Atorvastatin": 45.0
+                };
+                const avgCost = costPerClaim[data.drug] || 30.0;
+            
+                if (data.historical && data.historical.Total_Claims) {
+                    data.historical.Total_Cost = data.historical.Total_Claims.map(claims => Math.round(claims * avgCost));
+                }
+                if (data.forecast && data.forecast.Total_Claims) {
+                    data.forecast.Total_Cost = data.forecast.Total_Claims.map(claims => Math.round(claims * avgCost));
+                }
+                return data;
+            }
+
+            // Initialization logic
+            const storedResults = sessionStorage.getItem('utilizationForecastResults');
+            if (storedResults) {
+                const parsedResults = JSON.parse(storedResults);
+                const { data } = parsedResults;
+                
+                mainData = data;
+
+                mainData = calculateCosts(mainData);
+                dashboardTitle.textContent = `Forecast Results for ${mainData.drug}`;
+                dashboardContainer.classList.remove('hidden');
+                noDataState.classList.add('hidden');
+                
+                renderKPIs(mainData);
+                renderStats(mainData);
+                renderAreaChart(mainData);
+                renderCostChart(mainData);
+                renderBarChart(mainData);
+                renderBreakdownChart(mainData);
+            } else {
+                dashboardContainer.classList.add('hidden');
+                noDataState.classList.remove('hidden');
+            }
+        });
+
+        let claimsChart, beneficiariesChart;
+
+        // Normalize backend data to a flat format
+        function normalizeData(data) {
+            return {
+                drug: data.drug,
+                years: [...data.historical.years, ...data.forecast_years],
+                claims: [...data.historical.Total_Claims, ...data.forecast.Total_Claims],
+                beneficiaries: [...data.historical.Total_Beneficiaries, ...data.forecast.Total_Beneficiaries]
+            };
+        }
+
+        // Merge years from both drugs and align their values
+        function alignData(drug1, drug2) {
+            const allYears = Array.from(new Set([...drug1.years, ...drug2.years])).sort();
+
+            function alignValues(years, values) {
+                const map = {};
+                years.forEach((y, i) => (map[y] = values[i]));
+                return allYears.map((y) => map[y] ?? null);
+            }
+
+            return {
+                years: allYears,
+                drug1Claims: alignValues(drug1.years, drug1.claims),
+                drug2Claims: alignValues(drug2.years, drug2.claims),
+                drug1Beneficiaries: alignValues(drug1.years, drug1.beneficiaries),
+                drug2Beneficiaries: alignValues(drug2.years, drug2.beneficiaries),
+            };
+        }
+
+        async function handleComparison(e) {
+            e.preventDefault();
+
+            const drug2 = document.getElementById("secondDrugName").value.trim();
+            if (!drug2) return;
+
+            try {
+                const stored = sessionStorage.getItem("utilizationForecastResults");
+                if (!stored) throw new Error("No primary drug data found");
+                const mainData = normalizeData(JSON.parse(stored).data);
+////////////////////////apiiiiiiiii
+// https://fastapi-g9g4.onrender.com
+                const res = await fetch("https://fastapi-g9g4.onrender.com/api/drug-utilization-forecast", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ drug_name: drug2, steps: 5 })
+                });
+                const compareDataJson = await res.json();
+                if (!res.ok) throw new Error(compareDataJson.detail || "Failed to fetch comparison data");
+
+                const compareData = normalizeData(compareDataJson);
+                const aligned = alignData(mainData, compareData);
+
+                renderClaimsChart(mainData.drug, compareData.drug, aligned);
+                renderBeneficiariesChart(mainData.drug, compareData.drug, aligned);
+            } catch (err) {
+                alert("Comparison failed: " + err.message);
+            }
+        }
+
+        function renderClaimsChart(drug1Name, drug2Name, aligned) {
+            const ctx = document.getElementById("claimsComparisonChart").getContext("2d");
+            if (claimsChart) claimsChart.destroy();
+
+            claimsChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: aligned.years,
+                    datasets: [
+                        {
+                            label: `${drug1Name} - Claims`,
+                            data: aligned.drug1Claims,
+                            backgroundColor: "rgba(34, 197, 94, 0.7)"
+                        },
+                        {
+                            label: `${drug2Name} - Claims`,
+                            data: aligned.drug2Claims,
+                            backgroundColor: "rgba(132, 204, 22, 0.7)"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function renderBeneficiariesChart(drug1Name, drug2Name, aligned) {
+            const ctx = document.getElementById("beneficiariesComparisonChart").getContext("2d");
+            if (beneficiariesChart) beneficiariesChart.destroy();
+
+            beneficiariesChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: aligned.years,
+                    datasets: [
+                        {
+                            label: `${drug1Name} - Beneficiaries`,
+                            data: aligned.drug1Beneficiaries,
+                            backgroundColor: "rgba(20, 184, 166, 0.7)"
+                        },
+                        {
+                            label: `${drug2Name} - Beneficiaries`,
+                            data: aligned.drug2Beneficiaries,
+                            backgroundColor: "rgba(16, 185, 129, 0.7)"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Attach event listener
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("compareForm").addEventListener("submit", handleComparison);
+        });
+    </script>
+
+
+<!-- ////PDF genrator -->
+
+
+
+
+
+
+
+
+<script>
+async function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF("p", "mm", "a4");
+  const margin = 20;
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const centerX = pageWidth / 2;
+  
+  // Get drug names from storage + input
+  const stored = sessionStorage.getItem("utilizationForecastResults");
+  let mainDrug = "Primary Drug";
+  let forecastData = null;
+  
+  if (stored) {
+    forecastData = JSON.parse(stored).data;
+    mainDrug = forecastData.drug;
+  }
+  
+  const secondDrug = document.getElementById("secondDrugName").value.trim() || "Comparison Drug";
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+
+  // Add cover page
+  pdf.setFillColor(240, 255, 254);
+  pdf.rect(0, 0, pageWidth, pdf.internal.pageSize.getHeight(), 'F');
+  
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(24);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("Drug Utilization Forecast Report", centerX, 60, { align: "center" });
+  
+  pdf.setFontSize(16);
+  pdf.setTextColor(75, 85, 99);
+  pdf.text("Comprehensive Analysis and Projections", centerX, 75, { align: "center" });
+  
+  // Add decorative line
+  pdf.setDrawColor(74, 222, 128);
+  pdf.setLineWidth(1.5);
+  pdf.line(centerX - 40, 85, centerX + 40, 85);
+  
+  pdf.setFontSize(14);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text(`Primary Drug: ${mainDrug}`, centerX, 110, { align: "center" });
+  pdf.text(`Comparison Drug: ${secondDrug}`, centerX, 125, { align: "center" });
+  
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(12);
+  pdf.setTextColor(107, 114, 128);
+  pdf.text(`Generated on: ${formattedDate}`, centerX, 150, { align: "center" });
+  
+  pdf.setTextColor(74, 222, 128);
+  pdf.setFont("helvetica", "italic");
+  pdf.text("FormuLogic Analytics", centerX, 260, { align: "center" });
+
+  // Add table of contents page
+  pdf.addPage();
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(0, 0, pageWidth, pdf.internal.pageSize.getHeight(), 'F');
+  
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("Table of Contents", margin, 30);
+  
+  pdf.setDrawColor(229, 231, 235);
+  pdf.setLineWidth(0.5);
+  pdf.line(margin, 35, pageWidth - margin, 35);
+  
+  const sections = [
+    "Executive Summary",
+    "Key Performance Indicators",
+    "Statistical Insights",
+    "Data Visualizations",
+    "Comparative Analysis",
+    "Conclusions & Recommendations"
+  ];
+  
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(12);
+  pdf.setTextColor(75, 85, 99);
+  
+  let tocY = 50;
+  sections.forEach((section, index) => {
+    pdf.text(`${index + 1}. ${section}`, margin, tocY);
+    pdf.text(`...................................................................${index + 2}`, margin, tocY);
+    tocY += 10;
+  });
+
+  // Add executive summary page
+  pdf.addPage();
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("1. Executive Summary", margin, 30);
+  
+  pdf.setDrawColor(229, 231, 235);
+  pdf.line(margin, 35, pageWidth - margin, 35);
+  
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(11);
+  pdf.setTextColor(75, 85, 99);
+  
+  const summaryText = [
+    `This report presents a comprehensive analysis of drug utilization forecasting for ${mainDrug}.`,
+    "The analysis includes historical trends, future projections, and comparative insights to",
+    "support strategic decision-making in pharmaceutical management and resource allocation.",
+    "",
+    "Key findings indicate significant trends in both claims volume and beneficiary count,",
+    "with projections suggesting continued growth in utilization over the forecast period.",
+    "This report provides actionable insights for healthcare providers, insurers, and",
+    "pharmaceutical stakeholders to optimize drug formularies and anticipate future demand."
+  ];
+  
+  let summaryY = 50;
+  summaryText.forEach(line => {
+    pdf.text(line, margin, summaryY);
+    summaryY += 7;
+  });
+  
+  // Add KPIs page
+  pdf.addPage();
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("2. Key Performance Indicators", margin, 30);
+  pdf.setDrawColor(229, 231, 235);
+  pdf.line(margin, 35, pageWidth - margin, 35);
+  
+  // Extract KPI values from the page
+  const kpiValues = {
+    lastClaims: document.getElementById('kpi-last-claims').textContent,
+    nextClaims: document.getElementById('kpi-next-claims').textContent,
+    lastBeneficiaries: document.getElementById('kpi-last-beneficiaries').textContent,
+    nextBeneficiaries: document.getElementById('kpi-next-beneficiaries').textContent,
+    claimsChange: document.getElementById('kpi-claims-change').textContent,
+    beneficiariesChange: document.getElementById('kpi-beneficiaries-change').textContent
+  };
+  
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(12);
+  pdf.setTextColor(55, 65, 81);
+  
+  let kpiY = 50;
+  const kpiBoxHeight = 25;
+  const kpiBoxWidth = 85;
+  const kpiSpacing = 10;
+  
+  // Function to draw KPI boxes
+  function drawKPIBox(x, y, label, value, change = null) {
+    pdf.setDrawColor(229, 231, 235);
+    pdf.setFillColor(249, 250, 251);
+    pdf.roundedRect(x, y, kpiBoxWidth, kpiBoxHeight, 3, 3, 'FD');
+    
+    pdf.setFontSize(9);
+    pdf.setTextColor(107, 114, 128);
+    pdf.text(label, x + 5, y + 8);
+    
+    pdf.setFontSize(11);
+    pdf.setTextColor(31, 41, 55);
+    pdf.text(value, x + 5, y + 16);
+    
+    if (change) {
+      const changeColor = change.includes('▲') ? [34, 197, 94] : [239, 68, 68];
+      pdf.setTextColor(...changeColor);
+      pdf.setFontSize(8);
+      pdf.text(change, x + 5, y + 22);
+    }
+  }
+  
+  // Draw KPI boxes in two rows
+  drawKPIBox(margin, kpiY, "Last Year's Claims", kpiValues.lastClaims, kpiValues.claimsChange);
+  drawKPIBox(margin + kpiBoxWidth + kpiSpacing, kpiY, "Next Year's Claims (Est.)", kpiValues.nextClaims);
+  
+  drawKPIBox(margin, kpiY + kpiBoxHeight + kpiSpacing, "Last Year's Beneficiaries", kpiValues.lastBeneficiaries, kpiValues.beneficiariesChange);
+  drawKPIBox(margin + kpiBoxWidth + kpiSpacing, kpiY + kpiBoxHeight + kpiSpacing, "Next Year's Beneficiaries (Est.)", kpiValues.nextBeneficiaries);
+  
+  // Add statistical insights
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("3. Statistical Insights", margin, 130);
+  pdf.setDrawColor(229, 231, 235);
+  pdf.line(margin, 135, pageWidth - margin, 135);
+  
+  // Extract statistical values
+  const statValues = {
+    claimsVolume: document.getElementById('stat-claims-volume').textContent,
+    beneficiariesVolume: document.getElementById('stat-beneficiaries-volume').textContent,
+    claimsGrowth: document.getElementById('stat-claims-growth').textContent,
+    beneficiariesGrowth: document.getElementById('stat-beneficiaries-growth').textContent
+  };
+  
+  const statY = 150;
+  const statBoxHeight = 20;
+  const statBoxWidth = (pageWidth - 2*margin - kpiSpacing) / 2;
+  
+  drawKPIBox(margin, statY, "Historical Claims Volume", statValues.claimsVolume);
+  drawKPIBox(margin + statBoxWidth + kpiSpacing, statY, "Historical Beneficiaries Volume", statValues.beneficiariesVolume);
+  
+  drawKPIBox(margin, statY + statBoxHeight + kpiSpacing, "Avg. Annual Claims Growth", statValues.claimsGrowth);
+  drawKPIBox(margin + statBoxWidth + kpiSpacing, statY + statBoxHeight + kpiSpacing, "Avg. Annual Beneficiaries Growth", statValues.beneficiariesGrowth);
+  
+  // Add visualization pages
+  pdf.addPage();
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("4. Data Visualizations", margin, 30);
+  pdf.setDrawColor(229, 231, 235);
+  pdf.line(margin, 35, pageWidth - margin, 35);
+  
+  // Function to add charts with titles - FIXED VERSION
+  async function addChartToPDF(canvasId, yPosition, title) {
+    const canvas = document.querySelector(canvasId);
+    if (!canvas || canvas.offsetHeight === 0 || canvas.offsetWidth === 0) return yPosition;
+    
+    // Add chart title
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.setTextColor(31, 41, 55);
+    pdf.text(title, margin, yPosition);
+    
+    // Convert chart to image
+    const canvasImage = await html2canvas(canvas, { 
+      scale: 2,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+    
+    const imgData = canvasImage.toDataURL("image/png");
+    
+    const imgWidth = 170;
+    const imgHeight = (canvasImage.height * imgWidth) / canvasImage.width;
+    
+    // Check if we need a new page
+    if (yPosition + imgHeight > 250) {
+      pdf.addPage();
+      yPosition = margin;
+      
+      // Add title again on new page
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(12);
+      pdf.setTextColor(31, 41, 55);
+      pdf.text(title, margin, yPosition);
+      yPosition += 5;
+    }
+    
+    pdf.addImage(imgData, "PNG", margin, yPosition + 5, imgWidth, imgHeight);
+    return yPosition + imgHeight + 15;
+  }
+  
+  // Define the specific chart canvases to include with their titles
+  const chartsToInclude = [
+    { canvasId: "#utilization-area-chart", title: "Total Claims & Beneficiaries Trend" },
+    { canvasId: "#utilization-bar-chart", title: "Forecasted Volume" },
+    { canvasId: "#forecast-breakdown-chart", title: "Forecasted Claims vs. Beneficiaries" },
+    { canvasId: "#utilization-cost-chart", title: "Average Claim Rate Trend" }
+  ];
+  
+  let chartY = 40;
+  for (const chart of chartsToInclude) {
+    const element = document.querySelector(chart.canvasId);
+    if (element && element.offsetHeight > 0 && element.offsetWidth > 0) {
+      chartY = await addChartToPDF(chart.canvasId, chartY, chart.title);
+      
+      // Add a new page if we're running out of space
+      if (chartY > 220) {
+        pdf.addPage();
+        chartY = margin;
+        
+        // Add section header again on new page
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(18);
+        pdf.setTextColor(31, 41, 55);
+        pdf.text("4. Data Visualizations", margin, 30);
+        pdf.setDrawColor(229, 231, 235);
+        pdf.line(margin, 35, pageWidth - margin, 35);
+        
+        chartY = 40;
+      }
+    }
+  }
+  
+  // Add comparison charts if available
+  const claimsComparisonCanvas = document.querySelector("#claimsComparisonChart");
+  const beneficiariesComparisonCanvas = document.querySelector("#beneficiariesComparisonChart");
+  
+  if (claimsComparisonCanvas && beneficiariesComparisonCanvas && 
+      claimsComparisonCanvas.offsetHeight > 0 && beneficiariesComparisonCanvas.offsetHeight > 0) {
+    pdf.addPage();
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(18);
+    pdf.setTextColor(31, 41, 55);
+    pdf.text("5. Comparative Analysis", margin, 30);
+    pdf.setDrawColor(229, 231, 235);
+    pdf.line(margin, 35, pageWidth - margin, 35);
+    
+    chartY = 40;
+    chartY = await addChartToPDF("#claimsComparisonChart", chartY, "Total Claims Comparison");
+    chartY = await addChartToPDF("#beneficiariesComparisonChart", chartY, "Total Beneficiaries Comparison");
+  }
+  
+  // Add conclusions page
+  pdf.addPage();
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(18);
+  pdf.setTextColor(31, 41, 55);
+  pdf.text("6. Conclusions & Recommendations", margin, 30);
+  pdf.setDrawColor(229, 231, 235);
+  pdf.line(margin, 35, pageWidth - margin, 35);
+  
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(11);
+  pdf.setTextColor(75, 85, 99);
+  
+  const conclusions = [
+    "Based on the analysis of historical data and forecasting models, the following",
+    "conclusions and recommendations are provided:",
+    "",
+    "• The forecast indicates a consistent growth pattern in both claims and beneficiaries",
+    "• Resource allocation should be adjusted to accommodate the projected increase in demand",
+    "• Formulary positioning should be evaluated to ensure optimal patient access",
+    "• Monitoring of actual vs. forecasted utilization is recommended to refine future predictions",
+    "",
+    "These insights can inform strategic planning, budgeting, and resource allocation decisions",
+    "for healthcare providers, payers, and pharmaceutical manufacturers."
+  ];
+  
+  let conclusionY = 50;
+  conclusions.forEach(line => {
+    pdf.text(line, margin, conclusionY);
+    conclusionY += 7;
+  });
+  
+  // Add footer to all pages except cover
+  const pageCount = pdf.internal.getNumberOfPages();
+  for (let i = 2; i <= pageCount; i++) {
+    pdf.setPage(i);
+    
+    // Page number
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.setTextColor(156, 163, 175);
+    pdf.text(`Page ${i-1} of ${pageCount-1}`, pageWidth - margin, pdf.internal.pageSize.getHeight() - 10);
+    
+    // Footer line
+    pdf.setDrawColor(229, 231, 235);
+    pdf.line(margin, pdf.internal.pageSize.getHeight() - 15, pageWidth - margin, pdf.internal.pageSize.getHeight() - 15);
+  }
+
+  // Save PDF
+  pdf.save(`FormuLogic_Report_${mainDrug}_${today.getFullYear()}${(today.getMonth()+1).toString().padStart(2, '0')}${today.getDate().toString().padStart(2, '0')}.pdf`);
+}
+</script>
+
+
+
+
+<!-- Chatbot function: -->
+
+<script>
+    // Chart Explainer functionality
+// Chart Explainer Chatbot with Gemini API
+// Chart Explainer Chatbot with Gemini API - Fixed Version
+document.addEventListener('DOMContentLoaded', function() {
+    const chatbotToggle = document.getElementById('chatbotToggle');
+    const chatbotContainer = document.getElementById('chatbotContainer');
+    const closeChatbot = document.getElementById('closeChatbot');
+    const chartSelector = document.getElementById('chartSelector');
+    const sendChartQuery = document.getElementById('sendChartQuery');
+    const chatMessages = document.getElementById('chatMessages');
+    
+    // Toggle chatbot visibility
+    chatbotToggle.addEventListener('click', () => {
+        chatbotContainer.classList.toggle('active');
+    });
+    
+    closeChatbot.addEventListener('click', () => {
+        chatbotContainer.classList.remove('active');
+    });
+    
+    // Handle chart explanation request
+    sendChartQuery.addEventListener('click', handleChartExplanation);
+    chartSelector.addEventListener('change', (e) => {
+        if (e.target.value) handleChartExplanation();
+    });
+    
+    async function handleChartExplanation() {
+        const chartId = chartSelector.value;
+        if (!chartId) return;
+        
+        const chartName = getChartName(chartId);
+        
+        // Add user message
+        addMessage(`Please explain the ${chartName} chart.`, 'user');
+        
+        // Show loading indicator
+        const loadingId = addMessage('Analyzing chart data<span class="loading-dots"></span>', 'bot', true);
+        
+        try {
+            // Get chart data
+            const chartData = getChartData(chartId);
+            
+            // Generate explanation using Gemini API
+            const explanation = await generateChartExplanation(chartId, chartData);
+            
+            // Remove loading indicator and add explanation
+            removeMessage(loadingId);
+            addMessage(explanation, 'bot');
+            
+            // Reset selector
+            chartSelector.value = '';
+        } catch (error) {
+            removeMessage(loadingId);
+            addMessage('Sorry, I encountered an error while analyzing this chart. Please try again.', 'bot');
+            console.error('Chart explanation error:', error);
+        }
+    }
+    
+    function addMessage(text, type, isTemporary = false) {
+        const messageDiv = document.createElement('div');
+        const messageId = isTemporary ? 'temp-msg-' + Date.now() : 'msg-' + Date.now();
+        messageDiv.id = messageId;
+        messageDiv.className = `message ${type}-message`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = text;
+        
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        return messageId;
+    }
+    
+    function removeMessage(id) {
+        const message = document.getElementById(id);
+        if (message) {
+            message.remove();
+        }
+    }
+    
+    function getChartName(chartId) {
+        const chartNames = {
+            'utilization-area-chart': 'Claims & Beneficiaries Trend',
+            'utilization-cost-chart': 'Average Claim Rate Trend',
+            'utilization-bar-chart': 'Forecasted Volume',
+            'forecast-breakdown-chart': 'Forecasted Claims vs. Beneficiaries',
+            'claimsComparisonChart': 'Claims Comparison',
+            'beneficiariesComparisonChart': 'Beneficiaries Comparison'
+        };
+        return chartNames[chartId] || chartId;
+    }
+    
+    function getChartData(chartId) {
+        const chartElement = document.getElementById(chartId);
+        if (!chartElement) throw new Error('Chart not found');
+        
+        // Get the Chart.js instance
+        const chart = Chart.getChart(chartId);
+        if (!chart) {
+            // If chart is not initialized yet, try to wait a bit
+            setTimeout(() => {
+                const retryChart = Chart.getChart(chartId);
+                if (!retryChart) throw new Error('Chart instance not found');
+                return extractChartData(retryChart);
+            }, 500);
+        }
+        
+        return extractChartData(chart);
+    }
+    
+    function extractChartData(chart) {
+        // Extract relevant data based on chart type
+        const chartData = {
+            type: chart.config.type,
+            labels: chart.data.labels,
+            datasets: chart.data.datasets.map(dataset => ({
+                label: dataset.label,
+                data: dataset.data
+            }))
+        };
+        
+        return chartData;
+    }
+    
+    async function generateChartExplanation(chartId, chartData) {
+        // Your Gemini API key - replace with your actual key
+        // AIzaSyCOSQhjqAOxQ1-pY93vQzojmiPYVhUOZTc
+
+        const API_KEY = 'AIzaSyCOSQhjqAOxQ1-pY93vQzojmiPYVhUOZTc'
+        const API_URL = `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${API_KEY}`;
+        
+        // Prepare the prompt for Gemini
+        const prompt = `Analyze this chart data and provide a concise, easy-to-understand explanation for a healthcare professional.
+        
+        Chart ID: ${chartId}
+        Chart Type: ${chartData.type}
+        Labels: ${JSON.stringify(chartData.labels)}
+        Datasets: ${JSON.stringify(chartData.datasets)}
+        
+        Please provide:
+        1. A brief overview of what the chart shows
+        2. Key trends or patterns visible in the data
+        3. Any significant insights or takeaways
+        4. Implications for drug utilization forecasting
+        
+        Keep the response under 200 words and use clear, non-technical language.`;
+        
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }]
+                })
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || `API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        } catch (error) {
+            console.error('Gemini API error:', error);
+            // Fallback explanation if API fails
+            return generateFallbackExplanation(chartId, chartData);
+        }
+    }
+    
+    function generateFallbackExplanation(chartId, chartData) {
+        // Simple fallback explanations if the API call fails
+        const explanations = {
+            'utilization-area-chart': 'This chart shows the historical and forecasted trends of both claims and beneficiaries over time. The area chart format helps visualize the volume and relationship between these two metrics. You can see how they correlate and identify any patterns or anomalies.',
+            'utilization-cost-chart': 'This line chart displays the average claim rate trend, showing how costs have changed historically and are projected to change in the future. This helps in budgeting and financial planning for drug utilization.',
+            'utilization-bar-chart': 'This bar chart compares the forecasted volumes of claims and beneficiaries for future periods, making it easy to see expected quantities side by side. This visualization helps in resource planning and inventory management.',
+            'forecast-breakdown-chart': 'This pie chart shows the proportional distribution between forecasted claims and beneficiaries, helping understand the relative magnitude of each metric. It provides a clear picture of the expected utilization breakdown.',
+            'claimsComparisonChart': 'This comparative chart shows how claims for the selected drug compare with another drug over time, highlighting differences in utilization patterns. This is useful for competitive analysis and market positioning.',
+            'beneficiariesComparisonChart': 'This chart compares beneficiary counts between two drugs, showing relative adoption rates and patient population sizes. This helps understand market share and patient preferences.'
+        };
+        
+        return explanations[chartId] || 'This chart displays important drug utilization data. Look for trends, patterns, and comparisons to understand the forecasted utilization.';
+    }
+    
+    // Allow users to type their own questions
+    const userInput = document.createElement('input');
+    userInput.type = 'text';
+    userInput.placeholder = 'Type your question here...';
+    userInput.className = 'user-input';
+    userInput.style.width = '100%';
+    userInput.style.padding = '0.75rem';
+    userInput.style.border = '1px solid #d1d5db';
+    userInput.style.borderRadius = '8px';
+    userInput.style.marginTop = '0.5rem';
+    userInput.style.display = 'none';
+    
+    const sendTextBtn = document.createElement('button');
+    sendTextBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+    sendTextBtn.className = 'send-btn';
+    sendTextBtn.style.marginTop = '0.5rem';
+    sendTextBtn.style.display = 'none';
+    
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            handleUserQuestion();
+        }
+    });
+    
+    sendTextBtn.addEventListener('click', handleUserQuestion);
+    
+    function handleUserQuestion() {
+        const question = userInput.value.trim();
+        if (!question) return;
+        
+        addMessage(question, 'user');
+        userInput.value = '';
+        
+        // Add typing indicator
+        const typingId = addMessage('Thinking<span class="loading-dots"></span>', 'bot', true);
+        
+        // Simulate response after a delay
+        setTimeout(() => {
+            removeMessage(typingId);
+            addMessage("I'm specifically designed to explain the charts on this page. Please select a chart from the dropdown to get an explanation.", 'bot');
+        }, 1500);
+    }
+    
+    // Add toggle for text input
+    const toggleInputBtn = document.createElement('button');
+    toggleInputBtn.innerHTML = '<i class="fas fa-comment"></i>';
+    toggleInputBtn.className = 'send-btn';
+    toggleInputBtn.title = 'Ask a question';
+    toggleInputBtn.addEventListener('click', () => {
+        const isVisible = userInput.style.display !== 'none';
+        userInput.style.display = isVisible ? 'none' : 'block';
+        sendTextBtn.style.display = isVisible ? 'none' : 'block';
+        toggleInputBtn.innerHTML = isVisible ? '<i class="fas fa-comment"></i>' : '<i class="fas fa-chart-bar"></i>';
+        toggleInputBtn.title = isVisible ? 'Ask a question' : 'Select a chart';
+        
+        if (!isVisible) {
+            userInput.focus();
+        }
+    });
+    
+    // Add elements to the input area
+    const inputContainer = document.querySelector('.chatbot-input');
+    // inputContainer.appendChild(toggleInputBtn);
+    // inputContainer.appendChild(userInput);
+    // inputContainer.appendChild(sendTextBtn);
+});
+</script>
+
+
+<script>
+// Add hover effect with JavaScript since we can't use :hover in inline styles
+document.addEventListener('DOMContentLoaded', function() {
+    const pdfButton = document.querySelector('button[onclick="generatePDF()"]');
+    
+    if (pdfButton) {
+        pdfButton.addEventListener('mouseenter', function() {
+            this.style.background = '#078c30';
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 6px 8px rgba(0,0,0,0.15)';
+        });
+        
+        pdfButton.addEventListener('mouseleave', function() {
+            this.style.background = '#09b53c';
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+        });
+        
+        pdfButton.addEventListener('mousedown', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    }
+});
+</script>
+</body>
+</html>

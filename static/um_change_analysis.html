@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FormuLogic - UM Change Analysis</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #000000;
+      --card-dark: #1e293b;
+      --text-dark: #f1f5f9;
+      --subtext-dark: #94a3b8;
+      --border-dark: #334155;
+
+      --bg-light: #f8fffe;
+      --card-light: #ffffff;
+      --text-light: #1e293b;
+      --subtext-light: #475569;
+      --border-light: #e2e8f0;
+
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      transition: all 0.4s ease;
+    }
+    body.light-mode { background: var(--bg-light); color: var(--text-light); }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card-dark);
+      border-bottom: 1px solid var(--border-dark);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      transition: all 0.4s ease;
+    }
+    body.light-mode .navbar {
+      background: var(--card-light);
+      border-color: var(--border-light);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-logo a { text-decoration: none; }
+
+    /* Logo fix */
+    .nav-logo h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff !important;
+    }
+    body.light-mode .nav-logo h2 { color: #1e293b !important; }
+    .nav-logo .logic { color: var(--primary) !important; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .back-btn {
+      background: var(--border-dark);
+      color: var(--subtext-dark);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover { background: var(--primary); color: white; }
+    body.light-mode .back-btn { background: var(--border-light); color: var(--subtext-light); }
+    body.light-mode .back-btn:hover { background: var(--primary); color: white; }
+
+    .theme-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--border-dark);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtext-dark);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    body.light-mode .theme-toggle-btn {
+      border-color: var(--border-light);
+      color: var(--subtext-light);
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(34,197,94,0.15);
+      transform: scale(1.1);
+    }
+
+    /* Layout */
+    .main-content {
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 100px;
+      padding: 40px 20px;
+    }
+
+    /* Left Section */
+    .analysis-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .analysis-icon {
+      font-size: 6rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    .analysis-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .analysis-subtitle {
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    /* Right Section */
+    .form-wrapper {
+      background: var(--card-dark);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      transition: all 0.4s ease;
+    }
+    body.light-mode .form-wrapper {
+      background: var(--card-light);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .page-header { text-align: center; margin-bottom: 24px; }
+    .page-header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+    .page-header p { font-size: 1rem; color: var(--subtext-dark); }
+    body.light-mode .page-header p { color: var(--subtext-light); }
+
+    /* Inputs */
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+    .input-group select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      font-size: 1rem;
+      appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>');
+      background-position: right 0.7rem center;
+      background-repeat: no-repeat;
+      background-size: 1.2em;
+    }
+    body.light-mode .input-group select {
+      background: var(--bg-light);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="black" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>');
+    }
+
+    /* Button */
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-btn:hover { background: var(--primary-hover); }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-loader {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    .submit-btn.loading .btn-text { display: none; }
+    .submit-btn.loading .btn-loader { display: block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 500;
+      z-index: 2000;
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .notification.show { transform: translateX(0); }
+    .notification.error { background: #ef4444; color: white; }
+
+    @media (max-width: 900px) {
+      .main-content { flex-direction: column; gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="./index.html"><h2>Formu<span class="logic">Logic</span></h2></a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle-btn"><i class="fas fa-moon"></i></button>
+        <a href="./formulary_analysis.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- Left section -->
+    <div class="analysis-info">
+      <div class="analysis-icon"><i class="fas fa-sliders-h"></i></div>
+      <h2 class="analysis-title">UM Change</h2>
+      <h2 class="analysis-subtitle">Analysis</h2>
+    </div>
+
+    <!-- Right section -->
+    <div class="form-wrapper">
+      <div class="page-header">
+        <h1>UM Change Analysis</h1>
+        <p>Select a time period and report type to analyze utilization management changes.</p>
+      </div>
+      <form id="analysisForm">
+        <div class="input-group">
+          <label for="comparisonPeriod">Comparison Period</label>
+          <select id="comparisonPeriod" name="comparisonPeriod">
+            <option value="june-to-july">June to July</option>
+            <option value="july-to-august">July to August</option>
+            <option value="june-to-august">June to August</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="analysisType">Analysis Type</label>
+          <select id="analysisType" name="analysisType">
+            <option value="insights">Insights & Recommendations</option>
+            <option value="trends">Trend Analysis</option>
+            <option value="impact">Impact Distribution</option>
+            <option value="overview">Changes Overview</option>
+            <option value="pa_changes">Prior Authorization Changes</option>
+            <option value="st_changes">Step Therapy Changes</option>
+            <option value="ql_changes">Quantity Limit Changes</option>
+            <option value="additions">Formulary Additions</option>
+            <option value="removals">Formulary Removals</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">
+          <span class="btn-text">Run Analysis</span>
+          <div class="btn-loader"></div>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <div id="notification" class="notification"></div>
+
+  <script>
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const body = document.body;
+    function updateThemeIcon() {
+      const icon = themeToggleBtn.querySelector("i");
+      if (body.classList.contains("light-mode")) {
+        icon.classList.remove("fa-moon");
+        icon.classList.add("fa-sun");
+      } else {
+        icon.classList.remove("fa-sun");
+        icon.classList.add("fa-moon");
+      }
+    }
+    themeToggleBtn.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+      localStorage.setItem("theme", body.classList.contains("light-mode") ? "light" : "dark");
+      updateThemeIcon();
+    });
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light") body.classList.add("light-mode");
+      updateThemeIcon();
+    });
+
+    // Form Logic
+    function navigateTo(page) {
+      const link = document.createElement('a');
+      link.href = page;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+    class UmChangeAnalysis {
+      constructor() {
+        this.apiBase = 'http://3.110.178.236:8000';
+        this.init();
+      }
+      init() {
+        document.getElementById('analysisForm').addEventListener('submit', this.handleAnalysis.bind(this));
+      }
+      async handleAnalysis(e) {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('.submit-btn');
+        const period = form.comparisonPeriod.value;
+        const type = form.analysisType.value;
+        try {
+          this.setLoading(submitBtn, true);
+          const response = await this.apiCall(`/api/um-change/${period}/${type}`);
+          console.log(response)
+          sessionStorage.setItem('umChangeResults', JSON.stringify({ period, type, data: response, timestamp: new Date().toISOString() }));
+          navigateTo('./um_change_results.html');
+        } catch (error) {
+          this.showNotification(error.message || 'Analysis failed. Please try again.', 'error');
+        } finally {
+          this.setLoading(submitBtn, false);
+        }
+      }
+      async apiCall(endpoint) {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`${this.apiBase}${endpoint}`, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          if (response.status === 401) navigateTo('./login.html');
+          throw new Error(result.detail || `Request failed with status ${response.status}`);
+        }
+        return result;
+      }
+      setLoading(button, loading) {
+        button.disabled = loading;
+        button.classList.toggle('loading', loading);
+      }
+      showNotification(message, type) {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        setTimeout(() => notification.classList.remove('show'), 4000);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => new UmChangeAnalysis());
+  </script>
+</body>
+</html>

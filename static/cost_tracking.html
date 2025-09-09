@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormuLogic - CPMP Cost Tracking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #f8fffe;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent-primary: #4ade80;
+            --accent-financial: #2563eb;
+            --accent-savings: #059669;
+            --accent-cost: #dc2626;
+            --border-color: #e5e7eb;
+            --chart-grid: #f3f4f6;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-card: #2d3748;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --border-color: #4a5568;
+            --chart-grid: #374151;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .main-content {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .metric-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-card {
+             background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <header class="sticky top-0 z-50 bg-card border-b border-border-color shadow-sm" style="background:var(--bg-card); border-bottom:1px solid var(--border-color);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                 <a href="./index.html" class="text-2xl font-bold" style="text-decoration: none; color: inherit;">Formu<span style="color: var(--accent-primary);">Logic</span></a>
+                 <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center bg-transparent border border-gray-300 dark:border-gray-600">
+                        <i class="fas fa-sun text-yellow-500"></i>
+                        <i class="fas fa-moon text-slate-500 hidden"></i>
+                    </button>
+                    <a href="./features.html" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors" style="background-color: var(--border-color); color: var(--text-secondary);">Back to Features</a>
+                 </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold">PBM Optimization Dashboard</h1>
+            <p class="text-lg text-secondary">Actionable insights for a healthier formulary and a healthier budget.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Left Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="metric-card">
+                    <h2 class="text-xl font-bold mb-4">Savings Analysis</h2>
+                    <div class="space-y-4">
+                         <div>
+                            <label for="rxcui" class="font-semibold text-sm mb-2 block">RxCUI</label>
+                            <input type="number" id="rxcui" class="w-full p-2 border rounded-lg" style="background-color: var(--input-bg); border-color: var(--border-color);" placeholder="e.g., 201849">
+                        </div>
+                        <div>
+                            <label for="current_cost" class="font-semibold text-sm mb-2 block">Current Cost</label>
+                            <input type="number" id="current_cost" class="w-full p-2 border rounded-lg" style="background-color: var(--input-bg); border-color: var(--border-color);" placeholder="e.g., 20.0">
+                        </div>
+                        <div>
+                            <label for="utilization_rate" class="font-semibold text-sm mb-2 block">Utilization Rate</label>
+                            <input type="number" id="utilization_rate" class="w-full p-2 border rounded-lg" style="background-color: var(--input-bg); border-color: var(--border-color);" placeholder="e.g., 0.5">
+                        </div>
+                        <button id="run-analysis" class="w-full bg-primary text-primary-dark font-bold py-2 rounded-lg" type="button">Run Analysis</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard -->
+            <div class="lg:col-span-3">
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="metric-card text-center">
+                        <h3 class="font-semibold text-secondary">Total Annual Savings</h3>
+                        <p id="annual-savings" class="text-4xl font-bold" style="color:var(--accent-savings)">$0</p>
+                    </div>
+                    <div class="metric-card text-center">
+                        <h3 class="font-semibold text-secondary">CPMP Reduction</h3>
+                        <p id="cpmp-reduction" class="text-4xl font-bold" style="color:var(--accent-financial)">$0.00</p>
+                    </div>
+                     <div class="metric-card text-center">
+                        <h3 class="font-semibold text-secondary">Cost Reduction %</h3>
+                        <p id="percent-reduction" class="text-4xl font-bold" style="color:var(--accent-cost)">0%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="chart-card">
+                        <h3 class="text-xl font-bold mb-4">CPMP Comparison</h3>
+                        <canvas id="cpmpBarChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="text-xl font-bold mb-4">Cost Breakdown</h3>
+                        <canvas id="cpmpPieChart"></canvas>
+                    </div>
+                </div>
+               <!--  <div class="chart-card mt-6">
+                    <h3 class="text-xl font-bold mb-4">CPMP Trend</h3>
+                    <canvas id="cpmpLineChart"></canvas>
+                </div>-->
+            </div>
+        </div>
+    </main>
+
+    <div id="chatbot-icon">
+        <i class="fas fa-robot"></i>
+    </div>
+    <div id="chatbot-popup">
+        <!-- Chatbot content goes here -->
+    </div>
+    <script>
+        class CostTrackingDashboard {
+            constructor() {
+                this.barChart = null;
+                this.pieChart = null;
+                this.lineChart = null;
+                this.init();
+            }
+
+            init() {
+                this.initTheme();
+                this.initCharts();
+                document.getElementById('run-analysis').addEventListener('click', () => this.runAnalysis());
+            }
+
+            initTheme() {
+                const themeToggle = document.getElementById('theme-toggle');
+                const sunIcon = themeToggle.querySelector('.fa-sun');
+                const moonIcon = themeToggle.querySelector('.fa-moon');
+                const savedTheme = localStorage.getItem('formuLogicTheme') || 'light';
+                this.applyTheme(savedTheme, sunIcon, moonIcon);
+                themeToggle.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    this.applyTheme(newTheme, sunIcon, moonIcon);
+                    localStorage.setItem('formuLogicTheme', newTheme);
+                });
+            }
+
+            applyTheme(theme, sunIcon, moonIcon) {
+                document.documentElement.setAttribute('data-theme', theme);
+                 if (theme === 'dark') {
+                    document.body.classList.add('dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                } else {
+                    document.body.classList.remove('dark');
+                    moonIcon.classList.add('hidden');
+                    sunIcon.classList.remove('hidden');
+                }
+                this.destroyCharts();
+                this.initCharts();
+            }
+            
+            destroyCharts() {
+                if (this.barChart) this.barChart.destroy();
+                if (this.pieChart) this.pieChart.destroy();
+                if (this.lineChart) this.lineChart.destroy();
+            }
+
+            initCharts() {
+                this.destroyCharts(); // always cleanup first ✅
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+                const textColor = isDark ? '#e2e8f0' : '#1a1a1a';
+
+                const barCtx = document.getElementById('cpmpBarChart').getContext('2d');
+                this.barChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Original CPMP', 'Potential CPMP'],
+                        datasets: [{
+                            label: 'Cost per Member per Month',
+                            data: [0, 0],
+                            backgroundColor: ['rgba(239, 68, 68, 0.7)', 'rgba(5, 150, 105, 0.7)'],
+                            borderColor: ['rgba(239, 68, 68, 1)', 'rgba(5, 150, 105, 1)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { color: gridColor }, ticks: { color: textColor } } }, plugins: { legend: { labels: { color: textColor } } } }
+                });
+                
+                const pieCtx = document.getElementById('cpmpPieChart').getContext('2d');
+                this.pieChart = new Chart(pieCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Optimized Cost', 'Potential Savings'],
+                        datasets: [{ data: [1,0], backgroundColor: ['rgba(37, 99, 235, 0.7)', 'rgba(5, 150, 105, 0.7)'], borderColor: ['rgba(37, 99, 235, 1)', 'rgba(5, 150, 105, 1)'], borderWidth: 1 }]
+                    },
+                    options: { plugins: { legend: { position: 'bottom', labels: { color: textColor } } } }
+                });
+
+                // const lineCtx = document.getElementById('cpmpLineChart').getContext('2d');
+                // this.lineChart = new Chart(lineCtx, {
+                //     type: 'line',
+                //      data: {
+                //         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+                //         datasets: [
+                //             { label: 'Original CPMP', data: [45, 72, 63, 90, 55, 80], borderColor: 'rgba(239, 68, 68, 1)', fill: false, tension: 0.4 },
+                //             { label: 'Optimized CPMP', data: [30, 65, 50, 70, 40, 60], borderColor: 'rgba(5, 150, 105, 1)', fill: false, tension: 0.4 }
+                //         ]
+                //     },
+                //     options: { scales: { y: { beginAtZero: false, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { color: gridColor }, ticks: { color: textColor } } }, plugins: { legend: { labels: { color: textColor } } } }
+                // });
+            }
+
+           async  runAnalysis() {
+                // const form = document.getElementById("myForm"); // 👈 reference your form
+                // const formData = new FormData(form);
+                // const data = Object.fromEntries(formData.entries());
+                const rxcui = document.getElementById('rxcui').value;
+                const uti  = document.getElementById('utilization_rate').value;
+                const cost = document.getElementById('current_cost').value;
+                const token = localStorage.getItem('access_token')
+                console.log(rxcui,uti,cost)
+                const res = await fetch('http://3.110.178.236:8000/api/savings-analysis',{
+                    method:'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, 
+                    body: JSON.stringify({
+                        rxcui:rxcui,
+                        current_cost:cost,
+                        utilization_rate:uti
+                    })
+
+                })
+                const data = await res.json()
+                console.log(data)
+                // console.log(data)
+                // const mockData = {
+                //     "analysis_summary": {
+                //         "original_cpmp": 25.50,
+                //         "potential_cpmp_with_alternative": 15.25,
+                //         "potential_savings": { "cpmp_reduction": 10.25, "percentage_reduction": 40.2, "total_annual_savings": 123000 },
+                //     },
+                //     "cpmp_trend": {
+                //         "original": [25.5, 25.6, 25.4, 25.7, 25.8, 25.9],
+                //         "alternative": [15.25, 15.20, 15.30, 15.28, 15.32, 15.35]
+                //     }
+                // };
+
+                const summary = data.analysis_summary;
+                console.log(summary)
+                document.getElementById('annual-savings').textContent = `$${data.potential_savings.total_annual_savings.toLocaleString()}`;
+                document.getElementById('cpmp-reduction').textContent = `$${data.potential_savings.cpmp_reduction.toFixed(2)}`;
+                document.getElementById('percent-reduction').textContent = `${data.potential_savings.percentage_reduction.toFixed(1)}%`;
+                
+                this.barChart.data.datasets[0].data = [data.original_cpmp, data.potential_cpmp_with_alternative];
+                this.barChart.update();
+                
+                this.pieChart.data.datasets[0].data = [data.potential_cpmp_with_alternative, data.potential_savings.cpmp_reduction];
+                this.pieChart.update();
+
+                // this.lineChart.data.datasets[0].data = data.original_cpmp;
+                // this.lineChart.data.datasets[1].data = data.potential_cpmp_with_alternative;
+                // this.lineChart.update();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new CostTrackingDashboard());
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FormuLogic - Superuser Registration</title>
+
+    <!-- Fonts and Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <style>
+        /*****************************************************
+         * Root Variables (Light and Dark Theme Colors)
+         *****************************************************/
+        :root {
+            --primary: #4ade80;          /* Green Accent */
+            --primary-dark: #1e3329;     /* Darker Green */
+            --bg-light: #f8fffe;         /* Light background */
+            --card-light: #ffffff;       /* Light card background */
+            --text-light: #1e293b;       /* Dark text */
+            --subtext-light: #475569;    /* Subtext */
+            --bg-dark: #0f172a;          /* Dark background */
+            --card-dark: #1e293b;        /* Dark card background */
+            --text-dark: #f1f5f9;        /* Light text */
+            --subtext-dark: #94a3b8;     /* Subtext dark */
+        }
+
+        /*****************************************************
+         * Global Resets and Body Styles
+         *****************************************************/
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.6;
+            background: var(--bg-light);
+            color: var(--text-light);
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        body.dark-mode {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        /*****************************************************
+         * Navbar Styling
+         *****************************************************/
+        .navbar {
+            background: var(--card-light);
+            border-bottom: 1px solid #e5e7eb;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        body.dark-mode .navbar {
+            background: var(--card-dark);
+            border-color: #334155;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+        .nav-logo h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        body.light-mode .nav-logo h2 {
+            color: var(--text-light);
+        }
+        .nav-logo .logic {
+            color: var(--primary);
+        }
+
+        /*****************************************************
+         * Theme Toggle Button
+         *****************************************************/
+        .theme-toggle-btn {
+            border: 1px solid #cbd5e1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: rotate(20deg);
+        }
+        body.dark-mode .theme-toggle-btn {
+            border-color: #475569;
+            color: #94a3b8;
+        }
+
+        /*****************************************************
+         * Main Content Layout
+         *****************************************************/
+        .main-content {
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
+            padding: 40px 20px;
+        }
+
+        /*****************************************************
+         * Left Section (Icon and Title)
+         *****************************************************/
+        .analysis-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .analysis-icon {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .analysis-title,
+        .analysis-subtitle {
+            font-size: 2.3rem;
+            font-weight: 700;
+        }
+        .analysis-title { color: var(--primary); }
+        .analysis-subtitle { color: inherit; }
+
+        /*****************************************************
+         * Right Section (Register Card)
+         *****************************************************/
+        .register-card {
+            background: var(--card-light);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+            transition: background 0.4s, box-shadow 0.4s;
+        }
+        body.dark-mode .register-card {
+            background: var(--card-dark);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+        }
+
+        .form-header { text-align: center; margin-bottom: 24px; }
+        .form-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 10px; }
+        .form-header p { color: var(--subtext-light); }
+        body.dark-mode .form-header p { color: var(--subtext-dark); }
+
+        /*****************************************************
+         * Input Groups
+         *****************************************************/
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 6px; font-weight: 600; }
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+        }
+        body.dark-mode .input-group input {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        /*****************************************************
+         * Submit Button
+         *****************************************************/
+        .submit-btn {
+            width: 100%;
+            background: var(--primary);
+            color: var(--primary-dark);
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 222, 128, 0.3);
+        }
+        .submit-btn.loading .btn-text { opacity: 0; }
+        .submit-btn.loading .spinner { display: block; }
+
+        .spinner {
+            display: none;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px; height: 20px;
+            border: 2px solid var(--primary-dark);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /*****************************************************
+         * Notification Styles
+         *****************************************************/
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+        }
+        .notification.show { transform: translateX(0); }
+        .notification.success { background: #4ade80; color: #fff; }
+        .notification.error { background: #ef4444; color: #fff; }
+    </style>
+</head>
+
+<body class="light-mode">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="./index.html"><h2>Formu<span class="logic">Logic</span></h2></a>
+            </div>
+            <button id="theme-toggle-btn" class="theme-toggle-btn">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Left Section -->
+        <div class="analysis-info">
+            <div class="analysis-icon"><i class="fas fa-user-shield"></i></div>
+            <h2 class="analysis-title">Superuser</h2>
+            <h2 class="analysis-subtitle">Register</h2>
+        </div>
+
+        <!-- Right Section (Card) -->
+        <div class="register-card">
+            <div class="form-header">
+                <h1>Create Superuser Account</h1>
+                <p>Register with your details and secret key to gain access.</p>
+            </div>
+            <form id="superuserRegisterForm">
+                <div class="input-group">
+                    <label for="name">Username</label>
+                    <input type="text" id="name" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="name">First Name</label>
+                    <input type="text" id="name" name="firstname" required>
+                </div>
+                <div class="input-group">
+                    <label for="name">Last Name</label>
+                    <input type="text" id="name" name="lastname" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <span class="btn-text">Register</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Notifications -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        /*****************************************************
+         * Theme Toggle Script
+         *****************************************************/
+        const body = document.body;
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+        function updateIcon() {
+            const icon = themeToggleBtn.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            updateIcon();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('theme') || 'light';
+            body.classList.add(saved + '-mode');
+            updateIcon();
+        });
+
+        /*****************************************************
+         * Form Handling Script
+         *****************************************************/
+        document.getElementById('superuserRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const form = e.target;
+            const btn = form.querySelector('.submit-btn');
+            btn.classList.add('loading');
+            //console.log(form)
+            const data = {
+                username: form.username.value,
+                first_name:form.firstname.value,
+                last_name:form.lastname.value,
+                email: form.email.value,
+                password: form.password.value
+            };
+            const token = localStorage.getItem('access_token');
+            console.log(token)
+
+            try {
+               
+                console.log(data)
+                const response = await fetch('http://3.110.178.236:8000/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify({
+                    username: data.username,
+                    first_name: data.first_name,
+                    last_name: data.last_name,
+                    email: data.email,
+                    password:data.password
+                    
+                })
+            });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Registration failed.');
+                }
+
+                await showNotification('Superuser registered successfully!', 'success');
+                form.reset();
+                window.location.href = './login.html';
+            } catch (err) {
+                showNotification(err.message || 'Registration failed.', 'error');
+            } finally {
+                btn.classList.remove('loading');
+            }
+        });
+
+        /*****************************************************
+         * Notification Function
+         *****************************************************/
+        function showNotification(msg, type) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.className = `notification ${type} show`;
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+    </script>
+</body>
+</html>

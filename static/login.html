@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormuLogic - Secure Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4ade80',
+                        'primary-dark': '#1e3329',
+                        'primary-darker': '#2d4a3e',
+                        'light-bg': '#f8fffe',
+                        'text-dark': '#333',
+                        'text-light': '#666',
+                        'card-bg': '#ffffff',
+                        'border-color': '#eaf0f6',
+                        'dark-bg': '#0f172a',
+                        'dark-card': '#1e293b',
+                        'dark-text': '#f8fafc'
+                    },
+                    fontFamily: {
+                        'space': ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #4ade80;
+            --primary-dark: #1e3329;
+            --primary-darker: #2d4a3e;
+            
+            --bg: #f7fafc; /* Lighter gray for a cleaner look */
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f1f5f9;
+        }
+
+        body.dark {
+            --bg: #020617; /* Deeper dark for more contrast */
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --input-bg: rgba(15, 23, 42, 0.5);
+        }
+
+        /* Base Styles */
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Main Content */
+        .main-container {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        @media (min-width: 1024px) {
+            .main-container {
+                 grid-template-columns: 1fr 1fr;
+                 gap: 4rem;
+            }
+        }
+
+        /* PBM Info Container */
+        .info-container {
+            padding: 2rem;
+            text-align: left;
+        }
+
+        .info-container h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .info-container .highlight {
+            color: var(--primary);
+        }
+        
+        .info-container p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .info-list .icon {
+            color: var(--primary);
+            font-size: 1.25rem;
+            width: 24px;
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        /* Login Card */
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            color: var(--text-primary);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+        }
+        
+        .form-container.hidden { display: none; }
+        .form-header { text-align: center; margin-bottom: 2rem; }
+        .form-header h2 { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .form-header p { color: var(--text-secondary); }
+        
+        /* Form elements */
+        .input-group { position: relative; margin-bottom: 1.5rem; }
+        .input-field {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+        }
+        .input-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        .input-field:focus + .input-label,
+        .input-field:not(:placeholder-shown) + .input-label {
+            top: -10px;
+            left: 12px;
+            font-size: 0.8rem;
+            padding: 0 4px;
+            background: var(--card-bg);
+            color: var(--primary);
+        }
+        
+        body.dark .input-field:focus + .input-label,
+        body.dark .input-field:not(:placeholder-shown) + .input-label {
+             background: #1e293b;
+        }
+
+        /* Form Options */
+        .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .remember-me { display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); }
+        .forgot-link { color: var(--primary); text-decoration: none; font-weight: 500; }
+        
+        /* Submit Button */
+        .submit-btn { width: 100%; background: var(--primary); color: var(--primary-dark); border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(74, 222, 128, 0.2); }
+        .submit-btn .spinner { display: none; }
+        .submit-btn.loading .btn-text { opacity: 0; }
+        .submit-btn.loading .spinner { display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; border: 2px solid var(--primary-dark); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        /* Notification */
+        .notification { position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 12px; font-weight: 500; z-index: 2000; transform: translateX(calc(100% + 20px)); transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        .notification.show { transform: translateX(0); }
+        .notification.success { background: #4ade80; color: white; }
+        .notification.error { background: #ef4444; color: white; }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            cursor: pointer;
+            padding: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #sun-icon, #moon-icon {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        body.dark #sun-icon { opacity: 1; transform: scale(1) rotate(0); }
+        body.dark #moon-icon { opacity: 0; transform: scale(0.5) rotate(-90deg); }
+        body:not(.dark) #sun-icon { opacity: 0; transform: scale(0.5) rotate(90deg); }
+        body:not(.dark) #moon-icon { opacity: 1; transform: scale(1) rotate(0); }
+
+    </style>
+</head>
+<body class="dark">
+    <div id="theme-toggle" class="theme-toggle">
+        <i id="sun-icon" class="fas fa-sun text-yellow-500"></i>
+        <i id="moon-icon" class="fas fa-moon text-slate-500"></i>
+    </div>
+
+    <main class="main-container">
+        <div class="info-container">
+            <h2>Intelligent <span class="highlight">PBM</span> Optimization</h2>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-chart-pie icon"></i>
+                    <span>Reduce pharmacy costs by an average of <strong>12%</strong> with advanced analytics.</span>
+                </li>
+                 <li>
+                    <i class="fas fa-heart icon"></i>
+                    <span>Maintain over <strong>95% member satisfaction</strong> with clinically sound drug access.</span>
+                </li>
+                <li>
+                    <i class="fas fa-cogs icon"></i>
+                    <span>Utilize real-time formulary impact analysis and utilization trend predictions.</span>
+                </li>
+                <li>
+                    <i class="fas fa-pills icon"></i>
+                    <span>Optimize formulary decisions with our therapeutic equivalence engine.</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="login-card">
+            <!-- Login Form -->
+            <div class="form-container" id="loginFormContainer">
+                <div class="form-header">
+                    <h2>Welcome Back</h2>
+                    <p>Enter your credentials to access your dashboard.</p>
+                </div>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="email" id="email" class="input-field" placeholder=" " required>
+                        <label for="email" class="input-label">Email</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="password" class="input-field" placeholder=" " required>
+                        <label for="password" class="input-label">Password</label>
+                    </div>
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe" class="accent-primary"> Remember me
+                        </label>
+                        <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <span class="btn-text">Send OTP</span>
+                        <div class="spinner"></div>
+                    </button>
+                </form>
+            </div>
+            <!-- OTP Form -->
+            <div class="form-container hidden" id="otpFormContainer">
+                <div class="form-header">
+                    <h2>Verify Your Login</h2>
+                    <p>An OTP has been sent to your email. Please enter it to continue.</p>
+                </div>
+                <form id="otpForm">
+                    <div class="input-group">
+                        <input type="text" id="loginOtp" class="input-field" placeholder=" " required>
+                        <label for="loginOtp" class="input-label">One-Time Password</label>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                         <span class="btn-text">Verify & Sign In</span>
+                        <div class="spinner"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <div id="notification" class="notification"></div>
+    <div id="chatbot-icon">
+        <i class="fas fa-robot"></i>
+    </div>
+    <div id="chatbot-popup" style="display: none;">
+        <!-- Chatbot popup content will go here -->
+    </div>
+
+    <script>
+        // ============================
+        //  AUTH + OTP WORKFLOW (REAL)
+        // ============================
+        class FormuLogicAuth {
+            constructor() {
+                // ---- Base & Routes (adjust paths to match your swagger) ----
+                this.apiBase = 'http://3.110.178.236:8000';
+                this.routes = {
+                    // Primary assumptions
+                    login:        '/auth/login',              // POST {email,password} -> {requires_otp, txn_id?} or {access_token}
+                    verifyOtp:    '/auth/verify-login-otp',        // POST {email, otp, txn_id?} -> {access_token, user?}
+                    me:           '/auth/token',               // GET Bearer -> user profile {is_superuser|role}
+                    // Fallbacks if your API named them differently:
+                    sendOtp:      '/auth/send-otp',          // POST {email,password} -> {sent:true, txn_id?}
+                    verifyOtpAlt: '/auth/otp/verify',        // POST {email, otp, txn_id?}
+                    meAlt:        '/auth/token',            // GET Bearer -> user profile
+                };
+
+                // ---- State ----
+                this.currentUserEmail = null;
+                this.pendingTxnId = null; // when backend returns a transaction id for OTP
+                this.tokenKey = 'access_token';
+
+                // ---- Wire up ----
+                this.init();
+            }
+
+            init() {
+                // Forms
+                const loginForm = document.getElementById('loginForm');
+                const otpForm   = document.getElementById('otpForm');
+
+                loginForm.addEventListener('submit', this.handleLogin.bind(this));
+                otpForm.addEventListener('submit', this.handleOtpVerification.bind(this));
+
+                // Remember Me (restore)
+                const rememberedEmail = localStorage.getItem('remembered_email');
+                if (rememberedEmail) {
+                    document.getElementById('email').value = rememberedEmail;
+                    document.getElementById('rememberMe').checked = true;
+                }
+            }
+
+            // ---- Utils ----
+            async fetchJson(path, { method='GET', body=null, auth=false } = {}) {
+                const url = path.startsWith('http') ? path : `${this.apiBase}${path}`;
+                const headers = { 'Content-Type': 'application/json' };
+                if (auth) {
+                    const token = localStorage.getItem(this.tokenKey);
+                    if (token) headers['Authorization'] = `Bearer ${token}`;
+                }
+                const resp = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+
+                let payload = null;
+                try { payload = await resp.json(); } catch { payload = null; }
+
+                if (!resp.ok) {
+                    const detail = (payload && (payload.detail || payload.message)) || `HTTP ${resp.status}`;
+                    throw new Error(detail);
+                }
+                return payload;
+            }
+
+            showNotification(msg, type='success') {
+                const el = document.getElementById('notification');
+                el.textContent = msg;
+                el.className = `notification ${type} show`;
+                setTimeout(() => el.classList.remove('show'), 4000);
+            }
+
+            toggleLoading(btn, isLoading) {
+                if (!btn) return;
+                btn.classList.toggle('loading', !!isLoading);
+            }
+
+            switchToOtp() {
+                document.getElementById('loginFormContainer').classList.add('hidden');
+                document.getElementById('otpFormContainer').classList.remove('hidden');
+            }
+
+            // ============================
+            //  STEP 1: PASSWORD LOGIN ➜ OTP
+            // ============================
+            async handleLogin(e) {
+                e.preventDefault();
+                const form = e.target;
+                const button = form.querySelector('.submit-btn');
+                this.toggleLoading(button, true);
+
+                // Persist email if "remember me" is checked (do NOT store password)
+                const remember = document.getElementById('rememberMe').checked;
+                const email = form.email.value.trim();
+                const password = form.password.value;
+
+                if (remember) {
+                    localStorage.setItem('remembered_email', email);
+                } else {
+                    localStorage.removeItem('remembered_email');
+                }
+
+                this.currentUserEmail = email;
+                console.log(email)
+                console.log(password)
+
+                try {
+                    // 1) Try primary login route: may either:
+                    //    - return {requires_otp: true, txn_id?}
+                    //    - OR directly {access_token, user?}
+                    console.log(this.routes.login)
+                    let res = await this.fetchJson(this.routes.login, {
+                        method: 'POST',
+                        headers: {  'Content-Type': 'application/json',},
+                        body: { email, password }
+                    });
+                    console.log(res.message)
+                    // Normalize flags
+                    const requiresOtp = !!(res.requires_otp || res.otp_required || res.two_factor || res['2fa_required']);
+                    const txnId = res.txn_id || res.transaction_id || null;
+                    console.log(requiresOtp)
+                    if (res.message=="OTP sent to registered email. Use /verify-login-otp to complete login.") {
+                        this.pendingTxnId = txnId;
+                        this.showNotification('OTP sent to your email.', 'success');
+                        this.switchToOtp();
+                        return;
+                    }
+
+                    // If no OTP required and access token is issued immediately:
+                    if (res.access_token) {
+                        localStorage.setItem(this.tokenKey, res.access_token);
+                        await this.checkSuperuserAndRedirect(res.user || null);
+                        return;
+                    }
+
+                    // 2) If the primary endpoint didn’t signal OTP, try explicit send-otp fallback
+                    // Some APIs do separate "send-otp" after password check.
+                 /*   try {
+                        const res2 = await this.fetchJson(this.routes.sendOtp, {
+                            method: 'POST',
+                            body: { email, password }
+                        });
+                        this.pendingTxnId = res2.txn_id || res2.transaction_id || null;
+                        this.showNotification('OTP sent to your email.', 'success');
+                        this.switchToOtp();
+                        return;
+                    } catch (innerErr) {
+                        // Fall through to final error
+                        throw innerErr;
+                    }*/
+                } catch (err) {
+                    this.showNotification(err.message || 'Login failed.', 'error');
+                } finally {
+                    this.toggleLoading(button, false);
+                }
+                
+            }
+
+            // ============================
+            //  STEP 2: OTP VERIFICATION
+            // ============================
+            async handleOtpVerification(e) {
+                e.preventDefault();
+                const form = e.target;
+                const button = form.querySelector('.submit-btn');
+                this.toggleLoading(button, true);
+
+                const otp = form.loginOtp.value.trim();
+
+                try {
+                    // Primary verify endpoint
+                    let res = await this.fetchJson(this.routes.verifyOtp, {
+                        method: 'POST',
+                        body: {
+                            email: this.currentUserEmail,
+                            otp
+                        }
+                    });
+                    console.log(res)
+                    if (!res.access_token) {
+                        // Fallback to alternate verify if primary didn’t respond as expected
+                        res = await this.fetchJson(this.routes.verifyOtpAlt, {
+                            method: 'POST',
+                            body: {
+                                email: this.currentUserEmail,
+                                otp,
+                                txn_id: this.pendingTxnId || undefined
+                            }
+                        });
+                        console.log(res.role)
+                    }
+                    
+
+                    if (!res.access_token) {
+                        throw new Error('OTP verification failed: missing access token.');
+                    }
+
+                    localStorage.setItem(this.tokenKey, res.access_token);
+                    localStorage.setItem('access_token', res.access_token);
+                    const token = localStorage.getItem('access_token');
+                    function decodeJwt(token) {
+                        const payload = token.split('.')[1];  // JWT structure: header.payload.signature
+                        const decoded = atob(payload);        // Decode Base64
+                        return JSON.parse(decoded);           // Parse JSON
+                    }
+                    let decoded='';
+                    if (token) {
+                        decoded = decodeJwt(token);
+                        console.log("Decoded JWT:", decoded);
+                        // Example fields: decoded.sub, decoded.role, decoded.exp, etc.
+                    } else {
+                        console.log("No token found");
+                    }
+
+                    this.showNotification('Login successful! Redirecting...', 'success');
+
+                    // Proceed to role check and redirect
+                    await this.checkSuperuserAndRedirect(decoded.role || null);
+                } catch (err) {
+                    this.showNotification(err.message || 'OTP verification failed.', 'error');
+                } finally {
+                    this.toggleLoading(button, false);
+                }
+            }
+
+           
+            async checkSuperuserAndRedirect(userFromToken) {
+                // Try to deduce superuser from token payload if provided
+                console.log(userFromToken)
+                // let isSuper = this.extractSuperuserFlag(userFromToken);
+                //console.log(isSuper)
+                if(userFromToken === "superuser"){
+                  window.location.href = './superuser_register.html';
+                }
+                else{
+                    window.location.href = './features.html';
+                }
+
+                // If not determinable, query profile
+                // if (isSuper === null) {
+                //     try {
+                //         const me = await this.fetchJson(this.routes.me, { method: 'POST', auth: true });
+                //         isSuper = this.extractSuperuserFlag(me);
+                //         console.log(isSuper)
+                //     } catch {
+                //         // Fallback profile endpoint name
+                //         try {
+                //             const meAlt = await this.fetchJson(this.routes.meAlt, { method: 'POST', auth: true });
+                //             isSuper = this.extractSuperuserFlag(meAlt);
+                //         } catch {
+                //             // If still unknown, assume NOT superuser for safety
+                //             isSuper = false;
+                //         }
+                //     }
+                // }
+
+                // Redirect based on role
+                // if (isSuper) {
+                //     window.location.href = './features.html';
+                // } else {
+                //     window.location.href = './superuser_register.html';
+                // }
+            }
+
+            extractSuperuserFlag(obj) {
+                if (!obj || typeof obj !== 'object') return null;
+                // Common shapes from FastAPI / Django-like backends
+                if ('is_superuser' in obj) return !!obj.is_superuser;
+                if (obj.user && 'is_superuser' in obj.user) return !!obj.user.is_superuser;
+                if ('role' in obj && typeof obj.role === 'string') {
+                    const r = obj.role.toLowerCase();
+                    if (r.includes('superuser') || r === 'admin' || r === 'owner') return true;
+                    return false;
+                }
+                if ('roles' in obj && Array.isArray(obj.roles)) {
+                    const lower = obj.roles.map(x => (''+x).toLowerCase());
+                    if (lower.includes('superuser') || lower.includes('admin') || lower.includes('owner')) return true;
+                    return false;
+                }
+                return null; // unknown, needs profile call
+            }
+        }
+
+        // ============================
+        //  UI & THEME (unchanged look)
+        // ============================
+        class LoginUIManager {
+            constructor() {
+                this.initTheme();
+                this.initChatbot();
+                this.initForgot(); // non-intrusive handler
+            }
+            
+            initTheme() {
+                const themeToggle = document.getElementById('theme-toggle');
+                
+                const savedTheme = localStorage.getItem('formuLogicTheme') || 'dark';
+                document.body.classList.toggle('dark', savedTheme === 'dark');
+
+                themeToggle.addEventListener('click', () => {
+                    const isDark = document.body.classList.toggle('dark');
+                    localStorage.setItem('formuLogicTheme', isDark ? 'dark' : 'light');
+                });
+            }
+
+            initChatbot() {
+                const chatbotIcon = document.getElementById('chatbot-icon');
+                const chatbotPopup = document.getElementById('chatbot-popup');
+                if (chatbotIcon && chatbotPopup) {
+                    chatbotIcon.addEventListener('click', () => {
+                        chatbotPopup.style.display = chatbotPopup.style.display === 'none' ? 'block' : 'none';
+                    });
+                }
+            }
+
+            initForgot() {
+                const link = document.getElementById('forgotLink');
+                if (link) {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        // Keep UI intact; just guide the user without altering layout
+                        alert('Please check your email for password reset instructions if your organization has enabled it, or contact your administrator.');
+                    });
+                }
+            }
+        }
+
+        // ============================
+        //  BOOT
+        // ============================
+        document.addEventListener('DOMContentLoaded', () => {
+            new FormuLogicAuth();
+            new LoginUIManager();
+        });
+    </script>
+</body>
+</html>

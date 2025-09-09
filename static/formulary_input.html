@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FormuLogic - Formulary Analysis Input</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #000000;
+      --card-dark: #1e293b;
+      --text-dark: #f1f5f9;
+      --subtext-dark: #94a3b8;
+      --border-dark: #334155;
+
+      --bg-light: #f8fffe;
+      --card-light: #ffffff;
+      --text-light: #1e293b;
+      --subtext-light: #475569;
+      --border-light: #e2e8f0;
+
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.6;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      transition: all 0.4s ease;
+    }
+    body.light-mode {
+      background: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card-dark);
+      border-bottom: 1px solid var(--border-dark);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      transition: all 0.4s ease;
+    }
+    body.light-mode .navbar {
+      background: var(--card-light);
+      border-color: var(--border-light);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-logo a { text-decoration: none; }
+
+    /* FIXED LOGO COLOR */
+    .nav-logo h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff !important; /* White in dark mode */
+    }
+    body.light-mode .nav-logo h2 {
+      color: #000000 !important; /* Dark text in light mode */
+    }
+    .nav-logo .logic {
+      color: var(--primary) !important; /* Green */
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .back-btn {
+      background: var(--border-dark);
+      color: var(--subtext-dark);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover { background: var(--primary); color: white; }
+    body.light-mode .back-btn {
+      background: var(--border-light);
+      color: var(--subtext-light);
+    }
+    body.light-mode .back-btn:hover { background: var(--primary); color: white; }
+
+    .theme-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--border-dark);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtext-dark);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    body.light-mode .theme-toggle-btn {
+      border-color: var(--border-light);
+      color: var(--subtext-light);
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(34,197,94,0.15);
+      transform: scale(1.1);
+    }
+
+    /* Layout */
+    .main-content {
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 100px;
+      padding: 40px 20px;
+    }
+
+    /* Left Section */
+    .analysis-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .analysis-icon {
+      font-size: 6rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    .analysis-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .analysis-subtitle {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: inherit;
+      line-height: 1.2;
+    }
+
+    /* Right Section */
+    .form-wrapper {
+      background: var(--card-dark);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      transition: all 0.4s ease;
+    }
+    body.light-mode .form-wrapper {
+      background: var(--card-light);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .page-header { text-align: center; margin-bottom: 24px; }
+    .page-header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+    .page-header p { font-size: 1rem; color: var(--subtext-dark); }
+    body.light-mode .page-header p { color: var(--subtext-light); }
+
+    /* Input */
+    .input-group { margin-bottom: 20px; }
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: inherit;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      transition: all 0.3s ease;
+    }
+    body.light-mode .input-group input {
+      background: var(--bg-light);
+      border-color: var(--border-light);
+      color: var(--text-light);
+    }
+    .input-group input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+    }
+
+    /* Button */
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-btn:hover { background: var(--primary-hover); }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-loader {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    .submit-btn.loading .btn-text { display: none; }
+    .submit-btn.loading .btn-loader { display: block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 500;
+      z-index: 2000;
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .notification.show { transform: translateX(0); }
+    .notification.error { background: #ef4444; color: white; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .main-content { flex-direction: column; gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="./index.html"><h2>Formu<span class="logic">Logic</span></h2></a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="./formulary_analysis.html" class="back-btn">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- Left Section -->
+    <div class="analysis-info">
+      <div class="analysis-icon"><i class="fas fa-pills"></i></div>
+      <h2 class="analysis-title">Formulary</h2>
+      <h2 class="analysis-subtitle">Analysis</h2>
+    </div>
+
+    <!-- Right Section -->
+    <div class="form-wrapper">
+      <div class="page-header">
+        <h1>Formulary Analysis</h1>
+        <p>Enter a drug's RxCUI to get detailed formulary information.</p>
+      </div>
+      <form id="analysisForm">
+        <div class="input-group">
+          <label for="rxcui">RxCUI (Drug Identifier)</label>
+          <input type="text" id="rxcui" name="rxcui" placeholder="e.g., 161" required>
+        </div>
+        <button type="submit" class="submit-btn">
+          <span class="btn-text">Analyze Drug</span>
+          <div class="btn-loader"></div>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <div id="notification" class="notification"></div>
+
+  <script>
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const body = document.body;
+
+    function updateThemeIcon() {
+      const icon = themeToggleBtn.querySelector("i");
+      if (body.classList.contains("light-mode")) {
+        icon.classList.remove("fa-moon");
+        icon.classList.add("fa-sun");
+      } else {
+        icon.classList.remove("fa-sun");
+        icon.classList.add("fa-moon");
+      }
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+      localStorage.setItem("theme", body.classList.contains("light-mode") ? "light" : "dark");
+      updateThemeIcon();
+    });
+
+    // Load saved theme
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light") body.classList.add("light-mode");
+      updateThemeIcon();
+    });
+
+    // Form Logic
+    function navigateTo(page) {
+      const link = document.createElement('a');
+      link.href = page;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    class FormularyInput {
+      constructor() {
+        this.apiBase = 'http://3.110.178.236:8000';
+        this.init();
+      }
+      init() {
+        this.checkAuth();
+        document.getElementById('analysisForm').addEventListener('submit', this.handleAnalysis.bind(this));
+      }
+      checkAuth() {
+        if (!localStorage.getItem('access_token')) {
+          sessionStorage.setItem('redirectUrl', window.location.href);
+          navigateTo('./login.html');
+        }
+      }
+      async handleAnalysis(e) {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('.submit-btn');
+        const rxcui = form.rxcui.value.trim();
+        if (!rxcui) {
+          this.showNotification('Please enter a valid RxCUI', 'error');
+          return;
+        }
+        try {
+          this.setLoading(submitBtn, true);
+          const response = await this.apiCall('/api/formulary-analyser', 'POST', { rxcui });
+          this.navigateToResults(rxcui, response);
+        } catch (error) {
+          this.showNotification(error.message || 'Analysis failed.', 'error');
+        } finally {
+          this.setLoading(submitBtn, false);
+        }
+      }
+      navigateToResults(rxcui, data) {
+        sessionStorage.setItem('formularyAnalysisResults',
+          JSON.stringify({ rxcui, data, timestamp: new Date().toISOString() })
+        );
+        navigateTo('./formulary_results.html');
+      }
+      async apiCall(endpoint, method, data) {
+        const token = localStorage.getItem('access_token');
+        console.log(token,data)
+        const response = await fetch(`${this.apiBase}${endpoint}`, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(data)
+        });
+        console.log(response)
+        const result = await response.json();
+        if (!response.ok) {
+          if (response.status === 401) navigateTo('./login.html');
+          throw new Error(result.detail || `Request failed with status ${response.status}`);
+        }
+        return result;
+      }
+      setLoading(button, loading) {
+        button.disabled = loading;
+        button.classList.toggle('loading', loading);
+      }
+      showNotification(message, type) {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        setTimeout(() => notification.classList.remove('show'), 4000);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => new FormularyInput());
+  </script>
+</body>
+</html>

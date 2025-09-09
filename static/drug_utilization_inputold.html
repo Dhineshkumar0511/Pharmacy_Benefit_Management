@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FormuLogic - Drug Utilization Forecast</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #22c55e;
+      --primary-light: #4ade80;
+      --background-light: #f8fffe;
+      --card-light: #ffffff;
+      --text-light: #1e293b;
+      --secondary-text-light: #64748b;
+      --background-dark: #121826;
+      --card-dark: #1e293b;
+      --text-dark: #f1f5f9;
+      --secondary-text-dark: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--background-light);
+      color: var(--text-light);
+      transition: background 0.4s, color 0.4s;
+    }
+    body.dark-mode {
+      background: var(--background-dark);
+      color: var(--text-dark);
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card-light);
+      border-bottom: 1px solid #e5e7eb;
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    body.dark-mode .navbar {
+      background: var(--card-dark);
+      border-color: #334155;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 30px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px;
+    }
+    .nav-logo h2 { font-size: 1.6rem; font-weight: 700; color: #ffffff; }
+    body.light-mode .nav-logo h2 { color: var(--text-light); }
+    .nav-logo .logic { color: var(--primary); }
+
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: #f3f4f6; color: #333; border: none;
+      padding: 10px 20px; border-radius: 8px;
+      font-weight: 600; text-decoration: none;
+      transition: background 0.3s;
+    }
+    .back-btn:hover { background: #e5e7eb; }
+    .theme-toggle-btn {
+      background: transparent; border: 1px solid #cbd5e1;
+      border-radius: 50%; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: #64748b;
+    }
+    body.dark-mode .theme-toggle-btn {
+      border-color: #475569; color: #94a3b8;
+    }
+
+    /* Main Layout */
+    .main-content {
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center; justify-content: center;
+      gap: 100px;
+      padding: 40px 20px;
+    }
+    .analysis-info {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .analysis-icon {
+      font-size: 6rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    .analysis-title, .analysis-subtitle {
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .analysis-title { color: var(--primary); }
+    .analysis-subtitle { color: var(--text-light); }
+    body.dark-mode .analysis-subtitle { color: var(--text-dark); }
+
+    /* Form */
+    .form-wrapper {
+      background: var(--card-light);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      max-width: 500px;
+      width: 100%;
+      transition: background 0.4s;
+    }
+    body.dark-mode .form-wrapper { background: var(--card-dark); }
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+    .page-header p { font-size: 1.05rem; color: var(--secondary-text-light); }
+    body.dark-mode .page-header p { color: var(--secondary-text-dark); }
+
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+    .input-group input {
+      width: 100%; padding: 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px; font-size: 1rem;
+    }
+    body.dark-mode .input-group input {
+      background: var(--background-dark);
+      border-color: #334155;
+      color: var(--text-dark);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white; border: none;
+      padding: 16px; border-radius: 10px;
+      font-size: 1.1rem; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px;
+      transition: background 0.3s;
+    }
+    .submit-btn:hover { background: #16a34a; }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-loader {
+      display: none; width: 20px; height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%; animation: spin 1s linear infinite;
+    }
+    .submit-btn.loading .btn-text { display: none; }
+    .submit-btn.loading .btn-loader { display: block; }
+    @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+
+    .notification {
+      position: fixed; top: 90px; right: 20px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-weight: 500;
+      z-index: 2000;
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .notification.show { transform: translateX(0); }
+    .notification.error { background: #ef4444; color: white; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .main-content { flex-direction: column; gap: 40px; }
+    }
+  </style>
+</head>
+<body class="light-mode">
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="./index.html"><h2>Formu<span class="logic">Logic</span></h2></a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle-btn"><i class="fas fa-moon"></i></button>
+        <a href="./features.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <!-- Left Icon & Topic -->
+    <div class="analysis-info">
+      <div class="analysis-icon"><i class="fas fa-chart-line"></i></div>
+      <div class="analysis-text">
+        <h2 class="analysis-title">Drug Utilization</h2>
+        <h2 class="analysis-subtitle">Forecast</h2>
+      </div>
+    </div>
+
+    <!-- Right Form -->
+    <div class="form-wrapper">
+      <div class="page-header">
+        <h1>Drug Utilization Forecast</h1>
+        <p>Enter a drug name and the number of years to forecast its utilization.</p>
+      </div>
+      <form id="forecastForm">
+        <div class="input-group">
+          <label for="drugName">Drug Name</label>
+          <input type="text" id="drugName" name="drugName" placeholder="e.g., Aspirin" required>
+        </div>
+        <div class="input-group">
+          <label for="steps">Years to Forecast</label>
+          <input type="number" id="steps" name="steps" min="1" max="10" placeholder="e.g., 5" required>
+        </div>
+        <button type="submit" class="submit-btn">
+          <span class="btn-text">Generate Forecast</span>
+          <div class="btn-loader"></div>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <div id="notification" class="notification"></div>
+
+  <script>
+    // Theme Toggle
+    const body = document.body;
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    function updateThemeIcon() {
+      const icon = themeToggleBtn.querySelector('i');
+      if (body.classList.contains('dark-mode')) {
+        icon.classList.remove('fa-moon'); icon.classList.add('fa-sun');
+      } else {
+        icon.classList.remove('fa-sun'); icon.classList.add('fa-moon');
+      }
+    }
+    themeToggleBtn.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+      body.classList.toggle('light-mode');
+      localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+      updateThemeIcon();
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        body.classList.add('dark-mode'); body.classList.remove('light-mode');
+      } else {
+        body.classList.add('light-mode'); body.classList.remove('dark-mode');
+      }
+      updateThemeIcon();
+    });
+
+    // Form Logic
+    function navigateTo(page) {
+      const link = document.createElement('a'); link.href = page; document.body.appendChild(link); link.click(); link.remove();
+    }
+    class DrugUtilizationInput {
+      constructor() {
+        this.apiBase = 'http://3.110.178.236:8000';
+        this.init();
+      }
+      init() {
+        document.getElementById('forecastForm').addEventListener('submit', this.handleForecast.bind(this));
+      }
+      async handleForecast(e) {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('.submit-btn');
+        const drug_name = form.drugName.value.trim();
+        const steps = parseInt(form.steps.value, 10);
+        const token = localStorage.getItem('access_token');
+        console.log(token)
+        if (!drug_name || !steps) { this.showNotification('All fields are required.', 'error'); return; }
+        try {
+          this.setLoading(submitBtn, true);
+        const response = await fetch(`http://127.0.0.1:8000/api/drug-utilization-forecast`, {
+                        method:'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            drug_name:drug_name,
+                            steps:steps}
+                        )
+                        });
+        //const data = await response.json()
+        //console.log(data)
+        const result = await response.json();          
+        sessionStorage.setItem('utilizationForecastResults', JSON.stringify({ drug_name, steps, data: result, timestamp: new Date().toISOString() }));
+         navigateTo('./drug_utilization_results.html');
+        } catch (error) {
+          this.showNotification(error.message || 'Forecast generation failed.', 'error');
+        } finally {
+          this.setLoading(submitBtn, false);
+        }
+      }
+      async apiCall(endpoint, method, data) {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`${this.apiBase}${endpoint}`, {
+          method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          if (response.status === 401) navigateTo('./login.html');
+          throw new Error(result.detail || `Request failed with status ${response.status}`);
+        }
+        return result;
+      }
+      setLoading(button, loading) {
+        button.disabled = loading;
+        button.classList.toggle('loading', loading);
+      }
+      showNotification(message, type) {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        setTimeout(() => notification.classList.remove('show'), 4000);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => new DrugUtilizationInput());
+  </script>
+</body>
+</html>

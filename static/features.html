@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormuLogic - Features Showcase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4ade80',
+                        'primary-dark': '#1e3329',
+                        'primary-darker': '#2d4a3e',
+                    },
+                    fontFamily: {
+                        'space': ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-primary: #f8fffe;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent-primary: #4ade80;
+            --accent-secondary: #22c55e;
+            --border-color: #e5e7eb;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-card: #2d3748;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --border-color: #4a5568;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 4rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Feature Section */
+        .feature-section {
+            margin-bottom: 4rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--accent-primary);
+            padding-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease-out;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        [data-theme="dark"] .feature-card:hover {
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            font-size: 1.75rem;
+            color: var(--accent-primary);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background-color: rgba(74, 222, 128, 0.1);
+        }
+
+        .card-title h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .card-title .badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            margin-left: 0.5rem;
+        }
+
+        .badge.new {
+            background-color: var(--accent-primary);
+            color: var(--primary-dark);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .action-btn {
+            background: var(--accent-primary);
+            color: var(--primary-dark);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover .action-btn {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .back-btn {
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background-color: var(--accent-primary);
+            color: var(--bg-card);
+        }
+        
+        /* Chatbot Icon */
+        #chatbot-icon {
+             position: fixed; 
+             bottom: 30px; 
+             right: 30px; 
+             width: 60px; 
+             height: 60px; 
+             background: var(--accent-primary); 
+             border-radius: 50%; 
+             display: flex; 
+             align-items: center; 
+             justify-content: center; 
+             color: white; 
+             font-size: 24px; 
+             cursor: pointer; 
+             z-index: 1001; 
+        }
+
+        #chatbot-popup {
+            display: none;
+            /* Add other chatbot styles here if they are not already present */
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="flex items-center gap-4">
+            <a href="./index.html" class="text-2xl font-bold" style="text-decoration: none; color: inherit;">Formu<span style="color: var(--accent-primary);">Logic</span></a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center bg-transparent border border-gray-300 dark:border-gray-600">
+                <i class="fas fa-sun text-yellow-500"></i>
+                <i class="fas fa-moon text-slate-500 hidden"></i>
+            </button>
+             <a href="./index.html" class="back-btn px-4 py-2 rounded-lg font-semibold" style="text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="feature-section">
+            <div class="section-header">
+                <h2>Our Features</h2>
+            </div>
+            <div class="features-grid">
+                <a href="./formulary_analysis.html" class="feature-card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="card-title">
+                            <h3>Formulary Impact Analysis</h3>
+                        </div>
+                    </div>
+                    <p class="card-description">Analyze utilization management (UM) changes between different time periods.</p>
+                    <div class="action-btn">Get Started</div>
+                </a>
+                 <a href="./therapeutic_equivalence.html" class="feature-card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas fa-pills"></i></div>
+                        <div class="card-title">
+                            <h3>Therapeutic Equivalence</h3>
+                        </div>
+                    </div>
+                    <p class="card-description">Find cost-effective alternative drug ingredients based on a given RxCUI.</p>
+                    <div class="action-btn">Get Started</div>
+                </a>
+                 <a href="./drug_utilization_input.html" class="feature-card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                         <div class="card-title">
+                            <h3>Utilization Forecasting</h3>
+                        </div>
+                    </div>
+                    <p class="card-description">Predict future drug utilization trends to make proactive decisions.</p>
+                    <div class="action-btn">Get Started</div>
+                </a>
+                <a href="./cost_tracking.html" class="feature-card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+                         <div class="card-title">
+                            <h3>CPMP Tracking</h3>
+                        </div>
+                    </div>
+                    <p class="card-description">Visualize and track Cost-per-member-per-month costs with predictive modeling.</p>
+                    <div class="action-btn">Get Started</div>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="chatbot-icon">
+        <i class="fas fa-robot"></i>
+    </div>
+    
+    <div id="chatbot-popup" style="display: none;">
+        <!-- Chatbot popup content will go here -->
+    </div>
+    
+    <script>
+        // --- PRESERVED AUTHENTICATION LOGIC ---
+        (function checkAuth() {
+            // Temporarily disabled for preview
+            /*
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                sessionStorage.setItem('redirectUrl', window.location.href);
+                window.location.href = './login.html';
+            }
+            */
+        })();
+        
+        // --- UI & THEME LOGIC ---
+        class FeaturesPageManager {
+            constructor() {
+                this.initTheme();
+                this.initChatbot();
+            }
+
+            initTheme() {
+                const themeToggle = document.getElementById('theme-toggle');
+                const sunIcon = themeToggle.querySelector('.fa-sun');
+                const moonIcon = themeToggle.querySelector('.fa-moon');
+
+                const savedTheme = localStorage.getItem('formuLogicTheme') || 'light';
+                this.applyTheme(savedTheme, sunIcon, moonIcon);
+                
+                themeToggle.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    this.applyTheme(newTheme, sunIcon, moonIcon);
+                    localStorage.setItem('formuLogicTheme', newTheme);
+                });
+            }
+
+            applyTheme(theme, sunIcon, moonIcon) {
+                document.documentElement.setAttribute('data-theme', theme);
+                if (theme === 'dark') {
+                    document.body.classList.add('dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                } else {
+                    document.body.classList.remove('dark');
+                    moonIcon.classList.add('hidden');
+                    sunIcon.classList.remove('hidden');
+                }
+            }
+
+            initChatbot() {
+                const chatbotIcon = document.getElementById('chatbot-icon');
+                const chatbotPopup = document.getElementById('chatbot-popup');
+                if(chatbotIcon && chatbotPopup) {
+                    chatbotIcon.addEventListener('click', () => {
+                        chatbotPopup.style.display = chatbotPopup.style.display === 'none' ? 'block' : 'none';
+                    });
+                }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => new FeaturesPageManager());
+    </script>
+</body>
+</html>
+
+

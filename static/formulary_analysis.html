@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormuLogic - Formulary Impact Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        :root {
+            --background-color-light: #f4f7f9;
+            --card-background-light: #ffffff;
+            --text-color-light: #1e293b;
+            --secondary-text-color-light: #64748b;
+            --border-color-light: #e2e8f0;
+            --primary-color-light: #16a34a; /* Green */
+            --secondary-color-light: #4ade80; /* Lighter Green */
+            --accent-color-light: #dcfce7; /* Light Green */
+
+            --background-color-dark: #000000;
+            --card-background-dark: #1d2636;
+            --text-color-dark: #f0f4f8;
+            --secondary-text-color-dark: #94a3b8;
+            --border-color-dark: #334155;
+            --primary-color-dark: #22c55e; /* Bright Green */
+            --secondary-color-dark: #86efac; /* Pastel Green */
+            --accent-color-dark: #2d4036; /* Darker Green */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background-color-light);
+            color: var(--text-color-light);
+            transition: background-color 0.5s, color 0.5s;
+            line-height: 1.6;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        body.dark-mode {
+            background-color: var(--background-color-dark);
+            color: var(--text-color-dark);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .navbar {
+            background: var(--card-background-light);
+            border-bottom: 1px solid var(--border-color-light);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
+        }
+
+        .dark-mode .navbar {
+            background: var(--card-background-dark);
+            border-color: var(--border-color-dark);
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-color-light);
+            transition: color 0.5s;
+        }
+
+        .dark-mode .nav-logo h2 {
+            color: var(--text-color-dark);
+        }
+
+        .nav-logo .logic {
+            color: var(--primary-color-light);
+            transition: color 0.5s;
+        }
+
+        .dark-mode .nav-logo .logic {
+            color: var(--primary-color-dark);
+        }
+        
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-color-light);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: var(--secondary-text-color-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-color-light);
+        }
+
+        .dark-mode .theme-toggle-btn {
+            border-color: var(--border-color-dark);
+            color: var(--secondary-text-color-dark);
+        }
+        
+        .dark-mode .theme-toggle-btn:hover {
+            background: var(--accent-color-dark);
+        }
+
+        .back-btn {
+            background: var(--accent-color-light);
+            color: var(--primary-color-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color-light);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .dark-mode .back-btn {
+            background: var(--accent-color-dark);
+            color: var(--primary-color-dark);
+        }
+
+        .dark-mode .back-btn:hover {
+            background: var(--primary-color-dark);
+            color: white;
+        }
+
+        .main-content {
+            padding-top: 100px;
+            padding-bottom: 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(45deg, var(--primary-color-light), var(--secondary-color-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.5s;
+        }
+
+        .dark-mode .page-header h1 {
+            background: linear-gradient(45deg, var(--primary-color-dark), var(--secondary-color-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--secondary-text-color-light);
+            max-width: 700px;
+            margin: 0 auto;
+            transition: color 0.5s;
+        }
+
+        .dark-mode .page-header p {
+            color: var(--secondary-text-color-dark);
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .model-card {
+            position: relative;
+            background: var(--card-background-light);
+            border-radius: 24px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            transition: none;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .dark-mode .model-card {
+            background: var(--card-background-dark);
+        }
+
+        .model-card:hover {
+            transform: none;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .model-card:hover::before {
+            opacity: 0;
+            transform: none;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            color: var(--primary-color-light);
+            margin-bottom: 20px;
+            transition: none;
+        }
+
+        .dark-mode .card-icon {
+            color: var(--primary-color-dark);
+        }
+
+        .model-card:hover .card-icon {
+            transform: none;
+        }
+
+        .model-card h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-color-light);
+            transition: color 0.5s;
+        }
+
+        .dark-mode .model-card h3 {
+            color: var(--text-color-dark);
+        }
+
+        .model-card p {
+            color: var(--secondary-text-color-light);
+            margin-bottom: 24px;
+            flex-grow: 1;
+            transition: color 0.5s;
+        }
+
+        .dark-mode .model-card p {
+            color: var(--secondary-text-color-dark);
+        }
+
+        .action-btn {
+            background: var(--primary-color-light);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .dark-mode .action-btn {
+            background: var(--primary-color-dark);
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.4s ease;
+            transform: skewX(-20deg);
+        }
+        
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 2000;
+        }
+
+        .chatbot-toggle {
+            background: var(--primary-color-light);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .dark-mode .chatbot-toggle {
+            background: var(--primary-color-dark);
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 450px;
+            background: var(--card-background-light);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .dark-mode .chatbot-window {
+            background: var(--card-background-dark);
+        }
+
+        .chatbot-header {
+            background: var(--primary-color-light);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            text-align: center;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        
+        .dark-mode .chatbot-header {
+            background: var(--primary-color-dark);
+        }
+
+        .chatbot-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .chatbot-input {
+            padding: 15px;
+            border-top: 1px solid var(--border-color-light);
+        }
+
+        .dark-mode .chatbot-input {
+            border-color: var(--border-color-dark);
+        }
+
+        .chatbot-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color-light);
+            border-radius: 10px;
+            background: var(--background-color-light);
+            color: var(--text-color-light);
+        }
+
+        .dark-mode .chatbot-input input {
+            background: var(--background-color-dark);
+            border-color: var(--border-color-dark);
+            color: var(--text-color-dark);
+        }
+
+        .message-box {
+            background: var(--accent-color-light);
+            padding: 10px;
+            border-radius: 15px;
+            max-width: 85%;
+        }
+
+        .message-user {
+            background: var(--primary-color-light);
+            color: white;
+            align-self: flex-end;
+        }
+
+        .dark-mode .message-user {
+             background: var(--primary-color-dark);
+        }
+        
+        .message-bot {
+            align-self: flex-start;
+        }
+
+        .dark-mode .message-bot {
+            background: var(--accent-color-dark);
+        }
+
+        .stats-section {
+            padding: 60px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color-light), var(--secondary-color-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .dark-mode .stat-item h4 {
+            background: linear-gradient(45deg, var(--primary-color-dark), var(--secondary-color-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-item p {
+            color: var(--secondary-text-color-light);
+        }
+
+        .dark-mode .stat-item p {
+            color: var(--secondary-text-color-dark);
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+            .chatbot-window {
+                width: 90%;
+                right: 5%;
+                bottom: 80px;
+            }
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container container">
+            <div class="nav-logo">
+                <a href="./index.html">
+                    <h2>Formu<span class="logic">Logic</span></h2>
+                </a>
+            </div>
+            <div class="nav-actions">
+                <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="./features.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Features
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+             <div class="page-header">
+                <h1>Real-time Formulary Impact Analysis</h1>
+                <p>
+                    Instantly assess the financial and clinical implications of formulary changes. Choose an analysis model below to get started.
+                </p>
+            </div>
+            
+            <div class="models-grid">
+                <a href="./regional_analysis.html" class="model-card">
+                    <div class="card-content">
+                        <div class="card-icon"><i class="fas fa-globe-americas"></i></div>
+                        <h3>Regional Disparity Analysis</h3>
+                        <p>Analyze drug coverage disparities, tiers, and requirements across different states and regions.</p>
+                        <div class="action-btn">Start Analysis</div>
+                    </div>
+                </a>
+                
+                <a href="./formulary_input.html" class="model-card">
+                    <div class="card-content">
+                        <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <h3>Formulary Analysis</h3>
+                        <p>Get detailed formulary information for a specific drug, including plan status, costs, and restrictions.</p>
+                        <div class="action-btn">Start Analysis</div>
+                    </div>
+                </a>
+
+                <a href="./um_change_analysis.html" class="model-card">
+                    <div class="card-content">
+                        <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <h3>UM Change Analysis</h3>
+                        <p>Select a time period and report type to analyze utilization management changes.</p>
+                        <div class="action-btn">Start Analysis</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div class="chatbot-container">
+        <div class="chatbot-toggle" id="chatbot-toggle-btn">
+            <i class="fas fa-comment-dots"></i>
+        </div>
+        <div class="chatbot-window" id="chatbot-window">
+            <div class="chatbot-header">Ask FormuLogic AI</div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="message-box message-bot">Hello! I'm your AI assistant. How can I help you understand formulary analysis today?</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input-field" placeholder="Type your question..." onkeydown="handleChatInput(event)">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const body = document.body;
+        
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            updateThemeIcon();
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+        });
+
+        function updateThemeIcon() {
+            const icon = themeToggleBtn.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-mode');
+            }
+            updateThemeIcon();
+        });
+
+        const chatbotToggleBtn = document.getElementById('chatbot-toggle-btn');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        const chatbotInput = document.getElementById('chatbot-input-field');
+
+        chatbotToggleBtn.addEventListener('click', () => {
+            chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        function handleChatInput(event) {
+            if (event.key === 'Enter' && chatbotInput.value.trim() !== '') {
+                const userMessage = chatbotInput.value.trim();
+                addMessage(userMessage, 'user');
+                chatbotInput.value = '';
+                
+                setTimeout(() => {
+                    addMessage("That's an interesting question. Let me help you with that!", 'bot');
+                }, 1000);
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message-box', sender === 'user' ? 'message-user' : 'message-bot');
+            messageDiv.textContent = text;
+            chatbotMessages.appendChild(messageDiv);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
